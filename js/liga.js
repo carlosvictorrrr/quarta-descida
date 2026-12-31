@@ -117,19 +117,33 @@ function calendario(ano,rank){
  }
  if(!best)return calendario(ano,shuf([...rank]));
  // ordem das semanas: folgas entre 5 e 14, evitando revanches seguidas
+ const sAc=typeof semanaAcao==='function'?semanaAcao(ano):0,emCasa=['DET','DAL'].map(x=>SIGLA0.indexOf(x));
  let m=null,mc=1e9;for(let k=0;k<400;k++){const c=shuf([...best.cheias]),f=shuf([...best.bye]),W={};[1,2,3,4,15,16,17,18].forEach((w,i)=>W[c[i]]=w);[5,6,7,8,9,10,11,12,13,14].forEach((w,i)=>W[f[i]]=w);
-  const par={};let cu=0;J.forEach((j,i)=>{const a=Math.min(...j)*32+Math.max(...j);(par[a]=par[a]||[]).push(W[best.cor[i]])});for(const a in par)if(par[a].length===2){const d=Math.abs(par[a][0]-par[a][1]);if(d<4)cu+=5-d}J.forEach((j,i)=>{if(W[best.cor[i]]===18&&T(j[0]).div===T(j[1]).div&&T(j[0]).conf===T(j[1]).conf)cu-=1});
+  const par={};let cu=0;J.forEach((j,i)=>{const a=Math.min(...j)*32+Math.max(...j);(par[a]=par[a]||[]).push(W[best.cor[i]])});for(const a in par)if(par[a].length===2){const d=Math.abs(par[a][0]-par[a][1]);if(d<4)cu+=5-d}if(sAc)for(const x of emCasa){const j=J.find((j,i)=>(j[0]===x||j[1]===x)&&W[best.cor[i]]===sAc);cu+=!j||emCasa.every(e=>j.includes(e))?60:j[0]===x?0:3}J.forEach((j,i)=>{if(W[best.cor[i]]===18&&T(j[0]).div===T(j[1]).div&&T(j[0]).conf===T(j[1]).conf)cu-=1});
   if(cu<mc){mc=cu;m=W}}
+ if(sAc)for(const x of emCasa)poeEmCasa(J,J.findIndex((j,i)=>j[1]===x&&m[best.cor[i]]===sAc),emCasa,i=>m[best.cor[i]]===sAc);
  return J.map((j,i)=>({s:m[best.cor[i]],h:j[0],a:j[1]})).sort((a,b)=>a.s-b.s)}
+// inverte o mando do jogo k sem tirar ninguém dos 8 ou 9 jogos em casa: rivais de divisão trocam os dois jogos; os outros compensam por um caminho de jogos
+function poeEmCasa(J,k,fixos,trava){if(k<0||fixos.includes(J[k][0]))return;const[h,x]=J[k],vira=i=>J[i]=[J[i][1],J[i][0]],volta=J.findIndex(j=>j[0]===x&&j[1]===h);if(volta>=0){vira(k);vira(volta);return}
+ const n=Array(32).fill(0);J.forEach(j=>n[j[0]]++);vira(k);n[x]++;n[h]--;if(n[x]<=9&&n[h]>=8)return;
+ // cada passo tira um mando de quem está no fim do caminho e dá ao adversário
+ const div=j=>J.some(q=>q[0]===j[1]&&q[1]===j[0]),ini=n[x]>9?x:-1,de=new Map(),F=[];if(ini>=0){F.push(x);de.set(x,null)}else for(let t=0;t<32;t++)if(n[t]===9&&t!==h){F.push(t);de.set(t,null)}
+ while(F.length){const t=F.shift(),fim=n[h]<8?t===h:(n[t]<9&&t!==ini);if(fim){for(let q=t;de.get(q);){const[i,p]=de.get(q);vira(i);q=p}return}
+  J.forEach((j,i)=>{if(i!==k&&j[0]===t&&!de.has(j[1])&&!trava(i)&&!div(j)){de.set(j[1],[i,t]);F.push(j[1])}})}}
 function equilibra(J){for(let z=0;z<4000;z++){const n=Array(32).fill(0);J.forEach(j=>n[j[0]]++);const alto=n.findIndex(x=>x>9);const baixo=n.findIndex(x=>x<8);if(alto<0&&baixo<0)return;
   const c=J.filter(j=>{const mesma=T(j[0]).div===T(j[1]).div&&T(j[0]).conf===T(j[1]).conf;return !mesma&&(alto>=0?j[0]===alto&&n[j[1]]<9:j[1]===baixo&&n[j[0]]>8)});const j=c.length?pick(c):pick(J.filter(j=>!(T(j[0]).div===T(j[1]).div&&T(j[0]).conf===T(j[1]).conf)));j.reverse()}}
 function dataSem(s,ano=G.ano){const d=new Date(ano,8,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);d.setDate(d.getDate()+6+(s-1)*7);if(s>=22)d.setDate(d.getDate()+7);return d}
 const dataTxt=s=>dataSem(s).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
 const nomeSem=s=>s<=18?'Semana '+s:['Wild Card','Divisional','Final de conferência','Super Bowl'][s-19];
-function clima(t,s){if(t.dome)return{k:'coberto',n:'Estádio coberto'};const f=t.frio,r=R();if(s>=12&&f===2&&r<.24)return{k:'neve',n:'Neve',neve:1};if(s>=11&&f>=1&&r<.08)return{k:'neve',n:'Neve',neve:1};if(r>.86)return{k:'chuva',n:'Chuva',chuva:1};if(r>.77)return{k:'vento',n:'Vento forte',vento:1};if(s<6&&f===0&&r>.5)return{k:'calor',n:'Calor',calor:1};if(s>10&&f>=1)return{k:'frio',n:'Frio'};return{k:'limpo',n:'Tempo bom'}}
+// clima do jogo: tipo, nome, temperatura (g) e os efeitos no motor
+function clima(t,s){if(t.dome)return{k:'coberto',n:'Estádio coberto',g:21};const m=(dataSem(Math.min(s,21)).getMonth()+4)%12,g=Math.round(gau([[30,25,22,19,18,19],[25,19,12,7,5,7],[21,14,6,0,-3,0]][t.frio][Math.min(5,m)],3.6)),r=R();
+ if(g<=1&&r<.36)return g<-4&&r<.13?{k:'nevasca',n:'Nevasca',neve:1,vento:1,g}:{k:'neve',n:'Neve',neve:1,g};
+ if(g>1&&r<.115)return{k:'chuva',n:'Chuva',chuva:1,g};if(g>9&&r<.15)return{k:'tempestade',n:'Tempestade',chuva:1,vento:1,g};
+ if(r>.91)return{k:'vento',n:'Vento forte',vento:1,g};if(r>.865&&g<22)return{k:'nevoa',n:'Neblina',nevoa:1,g};
+ if(g>=30)return{k:'calor',n:'Calor forte',calor:1,g};if(r>.68)return{k:'nublado',n:'Nublado',g};if(g<=3)return{k:'frio',n:'Frio intenso',g};return{k:'limpo',n:'Tempo aberto',g}}
 // ---- temporada ----
 function abreTemporada(){const rk=G.ultRank||G.ord0;
- G.jogos=calendario(G.ano,rk).map((j,i)=>({...j,id:i,cl:clima(T(j.h),j.s)}));G.sem=1;G.fase='reg';
+ G.jogos=calendario(G.ano,rk).map((j,i)=>({...j,id:i,cl:clima(T(j.h),j.s)}));G.sem=1;G.ds=0;G.fase='reg';if(typeof marcaTemporada==='function')marcaTemporada();
  for(const t of G.ts){t.v=t.d=t.e=0;t.ms=null;t.fin={};t.pf=0;t.seed=0;if(!t.fc)t.fc=forcaT(t.i).tot}
  for(const p of Object.values(G.ps)){p.s={};p.inj=0;p.en=100}
  if(!G.dc||G.dc.ano!==G.ano+1)geraDraft();
@@ -167,13 +181,13 @@ function grava(j,m){j.d=1;j.hs=m.sc[0];j.as=m.sc[1];j.ot=m.ot;j.pq=m.pq;j.st=m.s
  j.top=[0,1].map(i=>({pa:best(i,s=>s.py||0),ru:best(i,s=>s.ry||0),re:best(i,s=>s.cy||0),de:best(i,s=>(s.sk||0)*3+(s.in||0)*4+(s.tk||0)*.5+(s.ff||0)*2)}));
  if(j.h===G.eu||j.a===G.eu||j.s===22)j.box=L;if(typeof marcasJogo==='function')marcasJogo(L,j);
  publico(j)}
-function publico(j){const t=T(j.h),cap=capac(t);const q=cl(.52+t.tor*.0042+(T(j.a).rep-70)*.004+(pct(t)-.5)*.16-(t.ing-(90+t.mk*6))*.0042,.3,1);j.pub=Math.round(cap*q);
+function publico(j){const t=T(j.h),cap=capac(t);const q=cl(.52+t.tor*.0042+(T(j.a).rep-70)*.004+(pct(t)-.5)*.16-(t.ing-(90+t.mk*6))*.0042,.3,1);j.pub=Math.round(cap*Math.min(1,q+(j.esp?.05:0)));
  if(j.s===22)return;const r=j.pub*t.ing/1e6*(j.s>18?1.6:1);lanca(t,'Bilheteria',r)}
 const capac=t=>t.cap+(t.obra.est-1)*2200;
 function lanca(t,k,v){t.caixa+=v;t.fin[k]=(t.fin[k]||0)+v}
 function chanceV(j){const f=forcaT(j.h).tot-forcaT(j.a).tot+(j.s===22?0:1.2);return 1/(1+Math.exp(-f*.2))}
 // fecha a semana: todos os outros jogos já simulados em ms (Map id->Partida)
-function fechaSemana(ms){const s=G.sem;const js=G.jogos.filter(j=>j.s===s&&!j.d);
+function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoSemana();const js=G.jogos.filter(j=>j.s===s&&!j.d);
  const mj=js.find(j=>j.h===G.eu||j.a===G.eu),pv=mj?(mj.h===G.eu?chanceV(mj):1-chanceV(mj)):0;
  js.forEach(j=>grava(j,ms&&ms.get(j.id)||simula(j)));mexeu();
  // energia, lesões, finanças
@@ -192,19 +206,20 @@ function fechaSemana(ms){const s=G.sem;const js=G.jogos.filter(j=>j.s===s&&!j.d)
  // moral
  for(const p of elenco(G.eu)){const st=meu().dep[p.pos].indexOf(p.id)<POS[p.pos].st;p.mor=cl(p.mor+(st?1:p.o>=76?-1.6:0)+(mj&&venc(mj)===G.eu?1:mj?-.6:0),10,100);if(p.mor<30&&!p.rec){p.rec=1;msg('Vestiário',`${p.n} está insatisfeito`,`${p.n} quer jogar mais e pediu para ser ouvido. Escale, renove ou negocie o jogador.`)}if(p.mor>50)p.rec=0}
  G.obs+=2+meu().obra.olh+Math.round((meu().staff.ol.q-55)/12);
- if(s<=9)propostasIA();aiSemana();
+ if(s<=9)propostasIA();if(typeof treinaRivais==='function'&&s<=18)treinaRivais();aiSemana();
  if(s>=8&&s<18&&G.op.dem&&meu().dir<7&&!(G.modoC==='ini'&&!G.tec.h.length))return demite('A diretoria perdeu a confiança no seu trabalho.');
  G.sem++;
  if(s===18)montaPO(19);else if(s>18&&s<22)montaPO(s+1);else if(s===22)fimTemporada();
  if(typeof sorteiaSemana==='function')sorteiaSemana();
  mexeu();autosave();return true}
 const j2txt=j=>`Jardas totais: ${T(j.a).ab} ${j.st[1].py+j.st[1].ry}, ${T(j.h).ab} ${j.st[0].py+j.st[0].ry}.`;
-function montaPO(s){const jg=(h,a)=>{const id=G.jogos.length;G.jogos.push({id,s,h,a,cl:clima(T(h),s)})};
+function montaPO(s){const jg=(h,a)=>{const id=G.jogos.length;G.jogos.push({id,s,h,a,cl:clima(T(h),s)})},marca=()=>{if(typeof marcaDias==='function')marcaDias(G.jogos.filter(j=>j.s===s),s)};
  if(s===19){const tb=tabela();for(const c of CONFS){const S=tb[c].seeds.slice(0,7);S.forEach((x,i)=>{x.t.seed=i+1;x.t.pf=1});jg(S[1].i,S[6].i);jg(S[2].i,S[5].i);jg(S[3].i,S[4].i)}
    G.ultRank=[...G.ts].sort((a,b)=>desConf(resumo()[a.i],resumo()[b.i])).map(t=>t.i);
    if(meu().seed){noticia(`${meu().no} está nos playoffs`,`A equipe entra como cabeça de chave ${meu().seed} da ${meu().conf}.`,'clube');if(G.patr&&G.patr.p)lanca(meu(),'Patrocínio',G.patr.p);G.tec.pog=(G.tec.pog||0)+1}G.fase='po'}
  else if(s<22){for(const c of CONFS){const viv=G.jogos.filter(j=>j.s===s-1&&T(j.h).conf===c).map(venc);if(s===20)viv.push(G.ts.find(t=>t.conf===c&&t.seed===1).i);viv.sort((a,b)=>T(a).seed-T(b).seed);while(viv.length)jg(viv.shift(),viv.pop())}}
- else{const f=CONFS.map(c=>venc(G.jogos.find(j=>j.s===21&&T(j.h).conf===c)));const h=G.ano%2?f[0]:f[1],a=h===f[0]?f[1]:f[0];jg(h,a);G.jogos[G.jogos.length-1].cl={k:'limpo',n:'Tempo bom'};noticia('Super Bowl definido',`${nomeT(T(a))} e ${nomeT(T(h))} decidem o título de ${G.ano}.`,'liga')}}
+ else{const f=CONFS.map(c=>venc(G.jogos.find(j=>j.s===21&&T(j.h).conf===c)));const h=G.ano%2?f[0]:f[1],a=h===f[0]?f[1]:f[0];jg(h,a);G.jogos[G.jogos.length-1].cl={k:'limpo',n:'Tempo aberto',g:18};noticia('Super Bowl definido',`${nomeT(T(a))} e ${nomeT(T(h))} decidem o título de ${G.ano}.`,'liga')}
+ marca()}
 // ---- prêmios e fim ----
 function pontosMVP(p){const s=p.s,g=k=>s[k]||0,w=pct(T(p.t));const base={QB:()=>g('py')*.032+g('pt')*4.2-g('pi')*4+g('ry')*.05+g('rt')*4,RB:()=>g('ry')*.085+g('cy')*.05+(g('rt')+g('ct'))*4.5,WR:()=>g('cy')*.085+g('ct')*5+g('rc')*.3,TE:()=>g('cy')*.09+g('ct')*5+g('rc')*.3}[p.pos];return base?base()*(.72+w*.5):0}
 function pontosDef(p){const s=p.s,g=k=>s[k]||0;return POS[p.pos].u==='D'?g('sk')*6+g('tk')*.55+g('in')*9+g('pd')*1.6+g('ff')*5+g('dt')*8:0}

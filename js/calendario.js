@@ -1,0 +1,103 @@
+// Calendário vivo: cada jogo tem dia e horário, e a semana anda um dia de cada vez.
+const DIA_MS = 864e5, maisDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const difDias = (a, b) => Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / DIA_MS);
+const dataJogo = j => maisDias(dataSem(j.s), j.dt || 0);
+const diaTxt = (d, c) => d.toLocaleDateString('pt-BR', c ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' }).replace(/\./g, '');
+// quarta quinta-feira de novembro
+const acaoDeGracas = ano => { const d = new Date(ano, 10, 1); d.setDate(1 + (4 - d.getDay() + 7) % 7 + 21); return d; };
+const semanaAcao = ano => { const t = acaoDeGracas(ano); for (let s = 1; s <= 18; s++) if (difDias(t, dataSem(s, ano)) === -3) return s; return 12; };
+
+// ---- dia de cada jogo da rodada ----
+// dt: dias a partir do domingo; hr: 't' tarde, 'n' noite; esp: nome do jogo especial
+function marcaDias(L, s) {
+  const livre = () => L.filter(j => j.dt === undefined), põe = (j, dt, hr, esp) => { if (!j) return; j.dt = dt; j.hr = hr; if (esp) j.esp = esp; }, bons = () => shuf(livre()).sort((a, b) => forcaT(b.h).tot + forcaT(b.a).tot - forcaT(a.h).tot - forcaT(a.a).tot);
+  const dom = dataSem(s);
+  if (s > 18) { const q = shuf(livre()); q.forEach((j, i) => s === 19 ? põe(j, [-1, -1, 0, 0, 0, 1][i] ?? 0, i % 2 ? 'n' : 't') : s === 20 ? põe(j, i < 2 ? -1 : 0, i % 2 ? 'n' : 't') : s === 21 ? põe(j, 0, i ? 'n' : 't') : põe(j, 0, 'n', 'Super Bowl')); return; }
+  const tg = difDias(acaoDeGracas(G.ano), dom) === -3, nat = difDias(new Date(G.ano, 11, 25), dom), temNat = nat >= -5 && nat <= 1; G.tnf = s === 1 ? {} : G.tnf || {};
+  if (tg) { const c = ['DET', 'DAL'].map(x => SIGLA0.indexOf(x)), q = [...livre().filter(j => c.includes(j.h)), ...livre().filter(j => c.includes(j.a) && !c.includes(j.h)), ...bons()].filter((j, i, l) => l.indexOf(j) === i).slice(0, 3); q.forEach((j, i) => põe(j, -3, i < 2 ? 't' : 'n', 'Ação de Graças')); põe(bons()[0], -2, 't', 'Sexta da Ação de Graças'); }
+  if (temNat) bons().slice(0, nat < -3 ? 2 : 3).forEach((j, i) => põe(j, nat, i ? 'n' : 't', 'Natal'));
+  if (!tg && !(temNat && nat === -3) && s < 18) { const q = shuf(livre()).sort((a, b) => (G.tnf[a.h] || 0) + (G.tnf[a.a] || 0) - (G.tnf[b.h] || 0) - (G.tnf[b.a] || 0))[0]; if (q) { G.tnf[q.h] = (G.tnf[q.h] || 0) + 1; G.tnf[q.a] = (G.tnf[q.a] || 0) + 1; põe(q, -3, 'n', s === 1 ? 'Jogo de abertura' : 'Quinta à noite'); } }
+  if (s >= 15 && !(temNat && nat === -1)) shuf(livre()).slice(0, 2).forEach((j, i) => põe(j, -1, i ? 'n' : 't', 'Sábado'));
+  põe(bons()[0], 0, 'n', 'Domingo à noite'); if (s < 18 && !(temNat && nat === 1)) põe(shuf(bons().slice(0, 6))[0], 1, 'n', 'Segunda à noite'); livre().forEach(j => põe(j, 0, 't'));
+}
+function marcaTemporada() { for (let s = 1; s <= 22; s++) { const L = G.jogos.filter(j => j.s === s); if (L.some(j => j.dt === undefined)) marcaDias(L, s); } }
+
+// ---- a semana do seu time ----
+const TP_DIA = { folga: ['Folga', 'O elenco descansa e recupera energia'], treino: ['Treino', 'Sessão de treino individual'], col: ['Coletiva', 'Entrevista com a imprensa'], leve: ['Treino leve', 'Últimos ajustes, sem forçar'], viagem: ['Viagem', 'O time viaja para o jogo'], jogo: ['Jogo', ''] };
+function diasDe(s, i = G.eu) {
+  const j = jogoDe(i, s), M = { 6: 'folga treino treino col treino leve', 5: 'folga treino treino col leve', 4: 'folga treino treino col', 3: 'treino treino col', 2: 'treino col', 1: 'col', 0: '' };
+  if (!j) return ['folga', 'treino', 'treino', 'folga', 'folga', 'folga', 'folga'].map((tp, k) => ({ d: k - 5, tp }));
+  const n = (j.dt || 0) + 5, L = (M[n] || '').split(' ').filter(Boolean).map((tp, k) => ({ d: k - 5, tp: tp === 'leve' && j.h !== i && s !== 22 ? 'viagem' : tp })); return [...L, { d: j.dt || 0, tp: 'jogo', j }];
+}
+const calLigado = () => G && G.op.cal !== false && G.fase !== 'off' && !G.demitido;
+const diaAgora = () => { const D = diasDe(G.sem); return { D, k: cl(G.ds || 0, 0, D.length - 1) }; };
+const dataHoje = () => { if (!calLigado()) { const j = jogoDe(G.eu); return j ? dataJogo(j) : dataSem(G.sem); } const { D, k } = diaAgora(); return maisDias(dataSem(G.sem), D[k].d); };
+const faltaJogo = () => { if (!calLigado() || !jogoDe(G.eu)) return 0; const { D, k } = diaAgora(); return D.length - 1 - k; };
+// jogos dos outros times que já aconteceram até este dia da semana
+function jogaAte(d) { const L = G.jogos.filter(j => j.s === G.sem && !j.d && (j.dt || 0) <= d && j.h !== G.eu && j.a !== G.eu); if (!L.length) return L; L.forEach(j => grava(j, simula(j))); mexeu(); recordes(L); return L; }
+function fazDia(x) {
+  if (x.tp === 'treino') return treinaDia(); if (x.tp === 'folga') { elenco(G.eu).forEach(p => p.en = cl(p.en + 2, 30, 100)); return []; } return [];
+}
+// o que sobrou da semana, quando a pessoa vai direto ao jogo ou o calendário está desligado
+function restoSemana() { const D = diasDe(G.sem); for (let k = G.ds || 0; k < D.length; k++) if (D[k].tp !== 'jogo') fazDia(D[k]); G.ds = 0; }
+function avancaDia() {
+  const { D, k } = diaAgora(), x = D[k], segue = () => { const r = x.tp === 'col' ? [] : fazDia(x); G.ds = k + 1; const L = jogaAte(x.d); muda(); if (scrollY > 200) scrollTo(0, 0); const t = [r.length ? r.slice(0, 2).join('. ') + (r.length > 2 ? ` e mais ${r.length - 2}` : '') : '', L.length ? L.slice(0, 3).map(j => `${T(j.a).ab} ${j.as}, ${T(j.h).ab} ${j.hs}`).join(' | ') : ''].filter(Boolean).join('. '); aviso(t || `${TP_DIA[x.tp][0]}: ${TP_DIA[x.tp][1].toLowerCase()}.`); };
+  if (x.tp === 'col') coletiva(segue); else segue();
+}
+
+// ---- entrevista coletiva ----
+const COLETIVAS = [
+  { id: 'c1', se: c => c.t.v > c.t.d + 1, x: c => `O ${c.t.no} está ${camp(c.t)}. Já dá para falar em título?`, o: [['Claro que dá', 'Torcida sobe, pressão também', e => junta(e.tor(4), e.dir(-1))], ['Um jogo de cada vez', 'Diretoria gosta', e => junta(e.dir(2))], ['Perguntem aos jogadores', 'O grupo se sente valorizado', e => junta(e.moral(3))]] },
+  { id: 'c2', se: c => c.t.d > c.t.v, x: c => `São ${c.t.d} derrotas até aqui. O que está dando errado?`, o: [['A culpa é minha', 'Protege o grupo', e => junta(e.moral(5), e.dir(-1))], ['Falta executar o plano', 'Cobra o grupo em público', e => junta(e.moral(-3), e.jogo(1, 1, 18))], ['Vamos virar isso', 'A torcida quer acreditar', e => junta(e.tor(3))]] },
+  { id: 'c3', p: () => estrela(() => true), x: c => `${c.p.n} é o melhor jogador deste time?`, o: [['Sem dúvida', 'Ele adora, outros nem tanto', e => junta(e.mp(8), e.moral(-1))], ['Aqui ninguém é maior que o grupo', 'Vestiário unido', e => junta(e.moral(3), e.mp(-3))]] },
+  { id: 'c4', x: c => `Como vocês vão parar o ataque do ${c.a.no}?`, o: [['Com pressão o jogo todo', 'A defesa compra a ideia', e => junta(e.jogo(0, 1, 18))], ['Não vou contar o plano', 'Todos riem', e => junta(e.tor(1), e.dir(1))], ['Fazendo mais pontos que eles', 'O ataque compra a ideia', e => junta(e.jogo(1, 0, 18))]] },
+  { id: 'c5', se: c => !c.casa, x: c => `Jogar em ${c.a.ci} é difícil. O barulho preocupa?`, o: [['Treinamos com som alto a semana toda', 'Time preparado', e => junta(e.jogo(.8, 0, 20))], ['Barulho não faz ponto', 'Frase de efeito', e => junta(e.tor(3), e.moral(1))]] },
+  { id: 'c6', se: c => c.casa, x: c => `O que você espera da torcida no ${c.t.est}?`, o: [['Que ninguém fique sentado', 'Arquibancada pega fogo', e => junta(e.tor(4), e.jogo(0, .8, 15))], ['Apoio até o fim', 'Tom sereno', e => junta(e.tor(2), e.dir(1))]] },
+  { id: 'c7', se: c => elenco(G.eu).filter(p => p.inj > 0).length >= 2, x: () => 'O departamento médico está cheio. O elenco aguenta?', o: [['Quem entrar vai dar conta', 'Reservas confiantes', e => junta(e.moral(4))], ['Precisamos de reforços', 'A diretoria ouve o recado', (e, c) => c.t.dir > 50 ? junta(e.cx(4), e.dir(-1)) : 'Não gostaram do recado: ' + junta(e.dir(-3))]] },
+  { id: 'c8', x: () => 'Você assiste a algum outro esporte para relaxar?', o: [['Futebol, claro', 'Todo mundo tem opinião', e => junta(e.tor(2))], ['Vídeo de adversário conta?', 'Fama de quem trabalha demais', e => junta(e.dir(2))], ['Durmo', 'Risada geral', e => junta(e.moral(2))]] },
+  { id: 'c9', se: c => G.sem > 9 && c.t.v >= c.t.d, x: () => 'Vocês já fazem contas para os playoffs?', o: [['Todos os dias', 'Honesto demais', e => junta(e.tor(2), e.dir(-1), e.jogo(.6, .6, 15))], ['Só olho para o próximo jogo', 'Resposta de manual', e => junta(e.dir(2))]] },
+  { id: 'c10', p: () => estrela(p => p.idade <= 24), x: c => `${c.p.n} é jovem. Está pronto para mais responsabilidade?`, o: [['Está pronto', 'Confiança no jovem', e => junta(e.mp(9))], ['Vai com calma', 'Sem queimar etapas', e => junta(e.dir(1), e.mp(1))]] },
+  { id: 'c11', x: c => `O técnico do ${c.a.no}, ${c.a.coach.n}, disse que já sabe o que você vai fazer. Resposta?`, o: [['Que ótimo, eu ainda não sei', 'Vira manchete divertida', e => junta(e.tor(3), e.moral(1))], ['Respeito muito o trabalho dele', 'Sem polêmica', e => junta(e.dir(2))], ['A gente se vê no campo', 'O time gosta', e => junta(e.moral(2), e.jogo(.6, .6, 12))]] },
+  { id: 'c12', se: c => !!c.j.esp && c.j.esp !== 'Sábado', x: c => `${c.j.esp}, com o país inteiro vendo. Muda alguma coisa?`, o: [['É para isso que a gente trabalha', 'Time ligado', e => junta(e.jogo(1, 1, 18))], ['O campo tem o mesmo tamanho', 'Calma no grupo', e => junta(e.moral(3))]] },
+].map(e => ({ ...e, q: 'tec', col: 1, t: 'Pergunta da imprensa', o: [...e.o, ['Mandar o auxiliar', 'Sem efeito', () => 'O auxiliar respondeu por você, sem sustos.']] }));
+function coletiva(fim) { const j = jogoDe(G.eu), v = G.colu || [], c0 = ctxEv(j); for (const e of shuf(COLETIVAS.filter(e => !v.includes(e.id)))) { const c = { ...c0 }; if (e.p) { c.p = e.p(c); if (!c.p) continue; } if (e.se && !e.se(c)) continue; G.colu = [e.id, ...v].slice(0, 7); return abreEv({ e, c }, fim); } G.colu = []; fim(); }
+
+// ---- desenhos ----
+const ICO = { folga: '<path d="M4 17h16M6 17V9l6-4 6 4v8M10 17v-4h4v4"/>', treino: '<path d="M3 12h18M6 7v10M18 7v10M3.500 9.500v5M20.500 9.500v5"/>', col: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0013 0M12 17.500V21M8.500 21h7"/>', leve: '<path d="M4 13l5 5L20 6"/>', viagem: '<path d="M3 13l18-7-6 14-3-6zM12 14l9-8"/>', jogo: '<path d="M3 12c3-6 6-8 9-8s6 2 9 8c-3 6-6 8-9 8s-6-2-9-8zM8 12h8M10 10v4M12 10v4M14 10v4"/>' };
+const ico = (k, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const ICL = { limpo: '<circle cx="12" cy="12" r="5" fill="#ffc933"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="#ffc933" stroke-width="2" stroke-linecap="round"/>', nublado: '<path d="M7 18a4 4 0 010-8 5.500 5.500 0 0110.500 1.200A3.500 3.500 0 0117.500 18z" fill="#aeb8bf"/>', chuva: '<path d="M7 14a4 4 0 010-8 5.500 5.500 0 0110.500 1.200A3.500 3.500 0 0117.500 14z" fill="#8fa2b0"/><path d="M8 17l-1 4M12.500 17l-1 4M17 17l-1 4" stroke="#4aa3ff" stroke-width="2" stroke-linecap="round"/>', tempestade: '<path d="M7 13a4 4 0 010-8 5.500 5.500 0 0110.500 1.200A3.500 3.500 0 0117.500 13z" fill="#5f6d79"/><path d="M12.500 12l-4 6h3l-1.500 5 5-7h-3l2-4z" fill="#ffd21f"/>', neve: '<path d="M7 13a4 4 0 010-8 5.500 5.500 0 0110.500 1.200A3.500 3.500 0 0117.500 13z" fill="#aeb8bf"/><g fill="#fff" stroke="#7d99ad" stroke-width=".8"><circle cx="8" cy="18" r="1.700"/><circle cx="13" cy="20.500" r="1.700"/><circle cx="17" cy="17" r="1.700"/></g>', vento: '<path d="M2 9h12a3 3 0 10-3-3M2 14h16a3 3 0 11-3 3M2 19h8" fill="none" stroke="#7fb3c8" stroke-width="2.200" stroke-linecap="round"/>', nevoa: '<path d="M3 7h18M5 11h15M3 15h17M6 19h13" stroke="#a9b7bd" stroke-width="2.200" stroke-linecap="round"/>', calor: '<circle cx="12" cy="12" r="6" fill="#ff8a1f"/><path d="M12 1.500V4M12 20v2.500M1.500 12H4M20 12h2.500M4.500 4.500l2 2M17.500 17.500l2 2M19.500 4.500l-2 2M6.500 17.500l-2 2" stroke="#ff8a1f" stroke-width="2.400" stroke-linecap="round"/>', frio: '<path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10M9.500 3.500L12 6l2.500-2.500M9.500 20.500L12 18l2.500 2.500" stroke="#5fb4e8" stroke-width="2" stroke-linecap="round" fill="none"/>', coberto: '<path d="M3 19V12Q12 3 21 12v7z" fill="#9aa7a0"/><path d="M3 19h18" stroke="#5c6a62" stroke-width="2"/>' };
+const icl = (cl_, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-5px">${ICL[{ nevasca: 'neve' }[cl_.k] || cl_.k] || ICL.limpo}</svg>`;
+const climaTxt = c => c.n + (c.g !== undefined && c.k !== 'coberto' ? `, ${c.g} °C` : '');
+
+// faixa dos sete dias no Painel
+function faixaSemana() {
+  if (!calLigado()) return ''; const { D, k } = diaAgora(), dom = dataSem(G.sem);
+  return `<section class="p fxs"><div class="dias" style="--n:${D.length}">${D.map((x, i) => { const d = maisDias(dom, x.d), o = x.j && T(x.j.h === G.eu ? x.j.a : x.j.h), L = G.jogos.filter(j => j.s === G.sem && j.d && (j.dt || 0) === x.d && j.h !== G.eu && j.a !== G.eu); return `<div class="dia ${i < k ? 'foi' : i === k ? 'hoje' : ''} ${x.tp}"><span>${d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')} ${d.getDate()}</span>${o ? escudo(o, 30) : ico(x.tp)}<b>${o ? esc(o.ab) : TP_DIA[x.tp][0]}</b>${i < k && L.length ? `<small>${L.length} jogo${L.length > 1 ? 's' : ''}</small>` : ''}</div>`; }).join('')}</div></section>`;
+}
+// ---- mês inteiro ----
+function vCalendario() {
+  const hoje = dataHoje(), sel = U.diaSel ? new Date(U.diaSel) : hoje, base = U.mes ? new Date(U.mes) : new Date(hoje.getFullYear(), hoje.getMonth(), 1), ini = maisDias(base, -base.getDay()), ch = d => d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate(), J = {}, A = {};
+  G.jogos.forEach(j => { const c = ch(dataJogo(j)); (J[c] = J[c] || []).push(j); });
+  if (G.fase !== 'off') for (const s of [G.sem, G.sem + 1]) if (s <= 18 || jogoDe(G.eu, s)) diasDe(s).forEach(x => { if (x.tp !== 'jogo') A[ch(maisDias(dataSem(s), x.d))] = x.tp; });
+  const cel = []; for (let i = 0; i < 42; i++) { const d = maisDias(ini, i); if (i >= 35 && d.getMonth() !== base.getMonth() && d.getDay() === 0) break; const c = ch(d), L = J[c] || [], m = L.find(j => j.h === G.eu || j.a === G.eu), o = m && T(m.h === G.eu ? m.a : m.h), esp = (m && m.esp) || (L.find(j => j.esp) || {}).esp, w = m && m.d ? venc(m) : null, fora = d.getMonth() !== base.getMonth(); cel.push(`<button class="cd ${fora ? 'fora' : ''} ${c === ch(hoje) ? 'hoje' : ''} ${m ? 'meu' : ''}" data-a="diasel" data-x="${d.getTime()}" aria-pressed="${c === ch(sel)}" aria-label="${esc(diaTxt(d))}${o ? `, jogo contra ${esc(o.no)}` : L.length ? `, ${L.length} jogos` : ''}"><span class="nd">${d.getDate()}</span>${o ? `<span class="cj">${escudo(o, 34)}<b>${m.h === G.eu || m.s === 22 ? '' : '@ '}${esc(o.ab)}</b></span>${m.d ? `<span class="${w === G.eu ? 'bom' : w < 0 ? 'mu' : 'ruim'}"><b>${w === G.eu ? 'V' : w < 0 ? 'E' : 'D'}</b> ${m.h === G.eu ? m.hs : m.as}-${m.h === G.eu ? m.as : m.hs}</span>` : `<span>${icl(m.cl, 17)}</span>`}` : A[c] ? `<span class="mu">${ico(A[c], 19)}</span>` : L.length ? `<span class="mu sm">${L.length} jogo${L.length > 1 ? 's' : ''}</span>` : ''}${esp && !/Domingo|Segunda|Sábado/.test(esp) ? `<span class="esp">${esc(esp)}</span>` : ''}</button>`); }
+  const L = (J[ch(sel)] || []).sort((a, b) => (a.hr === 'n') - (b.hr === 'n')), at = A[ch(sel)], nm = base.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  return `<div class="g21"><section class="p"><div class="cab"><h3>${nm.charAt(0).toUpperCase() + nm.slice(1)}</h3><div class="li">${b('mes', 'Anterior', new Date(base.getFullYear(), base.getMonth() - 1, 1).getTime(), 'mi')}${b('mes', 'Hoje', 0, 'mi')}${b('mes', 'Próximo', new Date(base.getFullYear(), base.getMonth() + 1, 1).getTime(), 'mi')}</div></div><div class="cal">${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map(x => `<span class="ds">${x}</span>`).join('')}${cel.join('')}</div></section>
+  <div class="col"><section class="p"><h3>${diaTxt(sel).charAt(0).toUpperCase() + diaTxt(sel).slice(1)}</h3>${at ? `<div class="item">${ico(at)}<div><b>${TP_DIA[at][0]}</b><div class="sm mu">${TP_DIA[at][1]}</div></div></div>` : ''}${L.length ? `<div style="display:grid;gap:8px">${L.map(j => `<div>${j.esp ? `<div class="sm"><b>${esc(j.esp)}</b></div>` : ''}${cardJ(j)}</div>`).join('')}</div>` : at ? '' : '<p class="mu">Nada marcado.</p>'}</section></div></div>`;
+}
+
+// ---- passagem de tempo ----
+let TP = null;
+async function passaTempo({ dias, titulo, passo, fim }) {
+  if (TP) return; const eu = TP = { r: calmo() ? 220 : dias.length > 5 ? 620 : 420, pula: 0 }, t = meu(), d = document.createElement('div'); d.id = 'tempo'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', titulo);
+  d.innerHTML = `<svg class="ct" viewBox="0 0 900 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="ceu" width="900" height="420"/><g class="est">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 173) % 900}" cy="${(i * 67) % 190}" r="${1 + i % 3 * .6}" fill="#fff"/>`).join('')}</g><g class="gira"><circle cx="450" cy="70" r="34" fill="#ffd23f"/><g><circle cx="450" cy="610" r="28" fill="#eef1f4"/><circle cx="462" cy="602" r="24" class="lua"/></g></g><path d="M0 250Q450 170 900 250V330H0z" fill="${cor(t.c1)}"/><path d="M0 262Q450 184 900 262" stroke="${cor(t.c2)}" stroke-width="6" fill="none"/><path d="M120 250V120M780 250V120" stroke="#6f7a80" stroke-width="7"/><path class="luz2" d="M86 96h68v28H86zM746 96h68v28h-68z"/><rect y="300" width="900" height="120" fill="#246a3a"/>${[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => `<path d="M${450 + i * 100} 300L${450 + i * 170} 420" stroke="#fff" stroke-width="4" opacity=".5"/>`).join('')}<rect class="noite" width="900" height="420"/></svg>
+  <div class="ci"><p class="ctt">${esc(titulo)}</p><div class="folha"><span class="fm"></span><b class="fd"></b><span class="fs"></span></div><p class="cat"></p><p class="cr"></p><div class="pts2">${dias.map(() => '<i></i>').join('')}</div><button class="b" data-a="pulatempo">Pular</button></div>`;
+  document.body.append(d); app().inert = true; d.querySelector('button').focus(); d.style.setProperty('--dur', eu.r * 1.6 + 'ms'); void d.querySelector('.gira').getBoundingClientRect(); const q = s => d.querySelector(s);
+  for (let i = 0; i < dias.length; i++) { const x = dias[i], dt = maisDias(dataSem(G.sem), x.d); q('.gira').style.transform = `rotate(${(i + 1) * 360}deg)`; q('.fm').textContent = dt.toLocaleDateString('pt-BR', { month: 'long' }); q('.fd').textContent = dt.getDate(); q('.fs').textContent = dt.toLocaleDateString('pt-BR', { weekday: 'long' }); q('.folha').classList.remove('vira'); void q('.folha').offsetWidth; q('.folha').classList.add('vira'); q('.cat').textContent = x.tp === 'jogo' ? 'Dia de jogo' : `${TP_DIA[x.tp][0]}. ${TP_DIA[x.tp][1]}.`; d.classList.remove('anoitece'); void d.offsetWidth; d.classList.add('anoitece'); d.style.setProperty('--dur', eu.r * 1.6 + 'ms');
+    const r = passo ? passo(x) : ''; if (r) q('.cr').textContent = r; q('.pts2').children[i].className = 'on'; if (!eu.pula) await new Promise(ok => { eu.ok = ok; setTimeout(ok, eu.r * 1.6); }); }
+  d.remove(); app().inert = false; TP = null; if (fim) fim();
+}
+const placares = L => L.length ? L.slice(0, 4).map(j => `${T(j.a).ab} ${j.as}, ${T(j.h).ab} ${j.hs}`).join('   ') + (L.length > 4 ? `   e mais ${L.length - 4}` : '') : '';
+// semana sem jogo: a semana inteira passa na tela
+function semanaLivre() { const s = G.sem, { D, k } = diaAgora(), pl = G.fase === 'po'; passaTempo({ dias: D.slice(k), titulo: pl ? nomeSem(s) : 'Semana de folga', passo: x => { const r = fazDia(x); G.ds = D.indexOf(x) + 1; return placares(jogaAte(x.d)) || (r.length ? r[0] : ''); }, fim() { fechaSemana(); render(1); aviso(`${nomeSem(s)} encerrada.`); avisaVersao(); } }); }
+function aoJogo() { const { D, k } = diaAgora(), L = D.slice(k); if (L.length < 2) return jogar(); passaTempo({ dias: L, titulo: 'A caminho do jogo', passo: x => { if (x.tp === 'jogo') return ''; const r = fazDia(x); G.ds = D.indexOf(x) + 1; return placares(jogaAte(x.d)) || (r.length ? r[0] : ''); }, fim() { autosave(); U.v = 'painel'; render(1); } }); }
+function acoesCalendario() { Object.assign(AC, { aojogo: () => { if (!evPendente(aoJogo)) aoJogo(); }, pulatempo() { if (TP) { TP.pula = 1; if (TP.ok) TP.ok(); } }, mes(x) { U.mes = +x || null; if (!+x) U.diaSel = null; render(); }, diasel(x) { U.diaSel = +x; render(); } }); }

@@ -25,7 +25,7 @@ const confere = (c, m) => { if (!c) { falhas.push(m); console.log('FALHOU:', m);
   await p.click('[data-a=novo]');
   await p.waitForSelector('#nn'); await foto('c-novo'); await largura('novo');
   await p.click('.tm[data-x="14"]');
-  await p.uncheck('[data-n=draft]'); await p.uncheck('[data-n=tut]'); await p.evaluate(() => { N.ev = false; });
+  await p.uncheck('[data-n=draft]'); await p.uncheck('[data-n=tut]'); await p.evaluate(() => { N.ev = false; N.cal = false; });
   await p.click('[data-a=cria]');
   await p.waitForSelector('.duelo');
   await espera(300);

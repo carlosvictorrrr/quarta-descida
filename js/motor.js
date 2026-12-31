@@ -196,7 +196,7 @@ class Partida{
     const Dt=this.L[d].tat;if(Dt.foco===2)bc-=.018;if(Dt.foco===1)bc+=.02;
     if(Dt.cob===1){bi*=1.12;ya*=1.12;bc-=.012}if(Dt.cob===2){bi*=1.05;ya*=.9;bc+=.008}
     const mx={ps:{base:0,corrida:.03,blitz:.03,curta:-.1,funda:.07},sc:{base:0,corrida:-.02,blitz:.06,curta:-.12,funda:.03},pm:{base:0,corrida:.05,blitz:.02,curta:.05,funda:-.05},pa:{base:.01,corrida:.12,blitz:-.02,curta:.02,funda:-.06},pl:{base:0,corrida:.08,blitz:.05,curta:.07,funda:-.13}}[j][df];
-    if(dup)bc-=.08;if(this.op.chuva)bc-=.025;if(this.op.neve)bc-=.04;if(this.op.vento&&j==='pl')bc-=.05;
+    if(dup)bc-=.08;if(this.op.chuva)bc-=.025;if(this.op.neve)bc-=.04;if(this.op.vento&&j==='pl')bc-=.05;if(this.op.nevoa&&(j==='pl'||j==='pm'))bc-=.03;
     const pc=cl({ps:.735,sc:.79,pm:.605,pa:.62,pl:.385}[j]+ad*.0054+bc+mx,.12,.93);
     const ar=j==='sc'?ri(-3,1):Math.round({ps:gau(4,2.2),pm:gau(10.6,2.8),pa:gau(11.5,4.5),pl:gau(24.5,6.5)}[j]);
     const air=Math.min(ar,100-de+ri(1,6));e.ar=air;e.alvo=r.id;e.an=r.num;

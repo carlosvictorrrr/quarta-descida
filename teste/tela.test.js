@@ -20,7 +20,7 @@ const pasta = process.argv[2] || '.';
   await p.fill('#nn', 'Téc <b>X</b>');
   await p.click('.tm[data-x="3"]');
   await foto('a1');
-  await p.uncheck('[data-n=draft]'); await p.uncheck('[data-n=tut]'); await p.evaluate(() => { N.ev = false; });
+  await p.uncheck('[data-n=draft]'); await p.uncheck('[data-n=tut]'); await p.evaluate(() => { N.ev = false; N.cal = false; });
   await p.click('[data-a=cria]');
   await p.waitForSelector('.duelo');
   await espera(400);

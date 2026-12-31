@@ -15,7 +15,7 @@ function efeitos(c) {
     // reforço passageiro: na partida em andamento ou no próximo jogo
     jogo(a, d, n) { const x = { a, d, n }; if (P) { P.m.ex.push({ i: P.e, ...x }); } else (G.jb = G.jb || []).push(x); const s = v => v > 0 ? 'melhor' : 'pior', tx = a * d > 0 ? `time ${s(a)}` : [a ? `ataque ${s(a)}` : '', d ? `defesa ${s(d)}` : ''].filter(Boolean).join(' e '); return `${tx} por ${n} jogadas${P ? '' : ' no próximo jogo'}`; },
     rival(a, d, n) { P.m.ex.push({ i: 1 - P.e, a, d, n }); return `adversário ${a + d > 0 ? 'melhor' : 'pior'} por ${n} jogadas`; },
-    clima(k) { Object.assign(P.m.op, { chuva: 0, neve: 0, vento: 0, calor: 0, [k]: 1 }); P.j.cl = { k, n: { chuva: 'Chuva', vento: 'Vento forte' }[k], [k]: 1 }; P.campo.cl = P.j.cl; return 'o tempo mudou até o fim do jogo'; },
+    clima(k) { Object.assign(P.m.op, { chuva: 0, neve: 0, vento: 0, calor: 0, [k]: 1 }); P.j.cl = { k, g: P.j.cl.g, n: { chuva: 'Chuva', vento: 'Vento forte' }[k], [k]: 1 }; P.campo.cl = P.j.cl; P.campo.vivo(); return 'o tempo mudou até o fim do jogo'; },
     mudo(n) { P.mudo = n; return `o auxiliar chama as próximas ${n} jogadas`; }, nada: () => 'sem efeito em campo',
   };
 }
@@ -72,11 +72,11 @@ const estadioSvg = t => `<svg width="120" height="84" viewBox="0 0 120 84" aria-
 function figEv(e, c) { const t = c.t; return e.q === 'jog' ? boneco(P ? P.kits[P.e] : kitId(G.eu, uniT().casa), c.p.num, 66) : e.q === 'tec' ? treinador(G.tec.gen, t.c1, t.c2, 104) : e.q === 'est' ? estadioSvg(P ? T(P.j.h) : T(c.j.h)) : escudo(t, 104); }
 let EVA = null;   // evento na tela
 function abreEv(r, fim) {
-  EVA = { ...r, fim }; const { e, c } = r; dlg(`<div><h2>${TIPO_EV[e.q]}</h2><span>${P ? 'Durante a partida' : `${esc(meu().no)}, ${nomeSem(G.sem).toLowerCase()}`}</span></div>`, `<div class="ev"><div class="evf">${figEv(e, c)}</div><div><h2>${esc(txEv(e.t, c))}</h2><p>${esc(txEv(e.x, c))}</p></div></div><div class="op">${e.o.map((o, i) => `<button data-a="evop" data-x="${i}"><b>${o[0]}</b><small>${o[1]}</small></button>`).join('')}</div>`, cor(meu().c1)); $('#dlg').querySelector('[data-a=evop]').focus();
+  EVA = { ...r, fim }; const { e, c } = r; dlg(`<div><h2>${e.col ? 'Entrevista coletiva' : TIPO_EV[e.q]}</h2><span>${P ? 'Durante a partida' : `${esc(meu().no)}, ${nomeSem(G.sem).toLowerCase()}`}</span></div>`, `<div class="ev"><div class="evf">${figEv(e, c)}</div><div><h2>${esc(txEv(e.t, c))}</h2><p>${esc(txEv(e.x, c))}</p></div></div><div class="op">${e.o.map((o, i) => `<button data-a="evop" data-x="${i}"><b>${o[0]}</b><small>${o[1]}</small></button>`).join('')}</div>`, cor(meu().c1)); $('#dlg').querySelector('[data-a=evop]').focus();
 }
 function resolveEv(i) {
   if (!EVA) return; const { e, c, fim } = EVA; EVA = null; const r = String(e.o[i][2](efeitos(c), c) || ''), tx = r.charAt(0).toUpperCase() + r.slice(1), tt = txEv(e.t, c);
-  if (P) { P.m.ev({ tp: 'info', txt: `${tt}. ${tx}` }); mostra({ txt: `${tt}. ${tx}` }); pCtl(); pAba(); } else { G.ev = null; noticia(tt, `${e.o[i][0]}. ${tx}`, 'clube'); autosave(); }
+  if (P) { P.m.ev({ tp: 'info', txt: `${tt}. ${tx}` }); mostra({ txt: `${tt}. ${tx}` }); pCtl(); pAba(); } else if (e.col) autosave(); else { G.ev = null; noticia(tt, `${e.o[i][0]}. ${tx}`, 'clube'); autosave(); }
   $('#dlg .dc').innerHTML = `<div class="ev"><div class="evf">${figEv(e, c)}</div><div><h2>${esc(e.o[i][0])}</h2><p>${esc(tx)}</p></div></div><div class="li">${b('evfim', P ? 'Voltar ao jogo' : 'Continuar', '', 'go')}</div>`; $('#dlg').querySelector('[data-a=evfim]').focus(); $('#dlg').addEventListener('close', () => { if (fim) fim(); else if (!P) render(); }, { once: true });
 }
 const cardEv = () => { const r = evLigado() && evAtual(); return r ? `<div class="item evi"><div><b>${esc(txEv(r.e.t, r.c))}</b><div class="sm mu">${TIPO_EV[r.e.q]}. Decida antes do jogo.</div></div>${b('evver', 'Decidir', '', 'mi go')}</div>` : ''; };

@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { const f = path.join(site, q.url.split(
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(), er = [], c = await b.newContext({ ignoreHTTPSErrors: true }), p = await c.newPage(); p.on('pageerror', e => er.push(e.stack));
   let cargas = 0; p.on('load', () => cargas++); await p.goto(url); await p.waitForSelector('.ini h1'); const v0 = await p.evaluate(() => VERSAO); await p.waitForTimeout(400); confere(cargas === 1 && v0.length === 10, 'mesma versão não recarrega');
-  await p.evaluate(async () => { N.t = 4; N.draft = false; N.tut = false; N.ev = false; await cria(); await salva(); });
+  await p.evaluate(async () => { N.t = 4; N.draft = false; N.tut = false; N.ev = false; N.cal = false; await cria(); await salva(); });
   // publica uma versão nova: muda JS e CSS
   const troca = s => { fs.writeFileSync(site + '/js/personagem.js', fs.readFileSync(site + '/js/personagem.js', 'utf8').replace(/Comece uma carreira realista como treinador iniciante[^']*/, 'Comece uma carreira realista como treinador iniciante' + s)); fs.appendFileSync(site + '/css/estilo.css', '\n:root{--teste:"' + s + '"}\n'); execFileSync('node', [site + '/ferramentas/versao.js']); };
   const le = () => p.evaluate(() => [MODOS_C[1][2], getComputedStyle(document.documentElement).getPropertyValue('--teste'), VERSAO]);
