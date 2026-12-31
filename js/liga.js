@@ -3,7 +3,7 @@ let G=null;
 // texto no masculino ou no feminino, conforme a pessoa se definiu
 const gx=(h,m)=>G&&G.tec&&G.tec.gen==='f'?m:h;
 const SEM_REG=18, TETO0=301;
-const T=i=>G.ts[i], Pj=id=>G.ps[id], eu=()=>G.eu, meu=()=>G.ts[G.eu];
+const T=i=>i>=90&&typeof PBT!=='undefined'?PBT[i-90]:G.ts[i], Pj=id=>G.ps[id], eu=()=>G.eu, meu=()=>G.ts[G.eu];
 const elenco=i=>Object.values(G.ps).filter(p=>p.t===i);
 // quem conta entre os 53: todos menos a reserva de lesionados
 const naAtiva=i=>elenco(i).filter(p=>!p.ir),custoTT=i=>i===G.eu&&typeof timeTreino==='function'?timeTreino().length*SAL_TT:0;
@@ -181,7 +181,7 @@ function grava(j,m){if((j.h===G.eu||j.a===G.eu)&&typeof guardaLances==='function
  L.sort((a,b)=>b.s.nt-a.s.nt);const vL=L.filter(x=>w<0||(x.i===0?j.h:j.a)===w);j.mvp=(vL[0]||L[0])&&{id:(vL[0]||L[0]).id,n:(vL[0]||L[0]).n,nt:(vL[0]||L[0]).s.nt};
  const best=(i,f)=>{const q=L.filter(x=>x.i===i).sort((a,b)=>f(b.s)-f(a.s))[0];return q&&f(q.s)>0?{id:q.id,n:q.n,s:q.s}:null};
  j.top=[0,1].map(i=>({pa:best(i,s=>s.py||0),ru:best(i,s=>s.ry||0),re:best(i,s=>s.cy||0),de:best(i,s=>(s.sk||0)*3+(s.in||0)*4+(s.tk||0)*.5+(s.ff||0)*2)}));
- if(j.h===G.eu||j.a===G.eu||j.s===22)j.box=L;if(typeof marcasJogo==='function')marcasJogo(L,j);
+ if(j.h===G.eu||j.a===G.eu||j.s===22)j.box=L;if(typeof candSemana==='function')candSemana(j,L);if(typeof marcasJogo==='function')marcasJogo(L,j);
  publico(j)}
 // satisfação da torcida com o ingresso, de 0 a 100: compara o preço com o que parece justo para o time. Em 72 a torcida nem ganha nem perde
 const ingJusto=t=>90+t.mk*6+(t.obra.est-1)*5+(t.v+t.d>=3?(pct(t)-.5)*30:0),satIng=t=>cl(Math.round(72-(t.ing/ingJusto(t)-1)*110),0,100),efIng=t=>Math.round(cl((satIng(t)-72)*.05,-3,1.4)*10)/10;
@@ -213,10 +213,10 @@ function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoS
  // moral
  if(typeof semanaPers==='function'&&G.fase!=='off')semanaPers(!mj||venc(mj)<0?0:venc(mj)===G.eu?1:-1);
  G.obs+=2+meu().obra.olh+Math.round((meu().staff.ol.q-55)/12);
- if(s<=9)propostasIA();if(typeof treinaRivais==='function'&&s<=18)treinaRivais();if(typeof semanaTT==='function'&&G.fase!=='off')semanaTT();aiSemana();
+ if(s<=9)propostasIA();if(typeof treinaRivais==='function'&&s<=18)treinaRivais();if(typeof premiaSemana==='function'){if(s<=18)premiaSemana(s);if(s===PB_FIM)anunciaPB()}if(typeof semanaTT==='function'&&G.fase!=='off')semanaTT();aiSemana();
  if(s>=8&&s<18&&G.op.dem&&meu().dir<7&&!(G.modoC==='ini'&&!G.tec.h.length))return demite('A diretoria perdeu a confiança no seu trabalho.');
  G.sem++;
- if(s===18)montaPO(19);else if(s>18&&s<22)montaPO(s+1);else if(s===22)fimTemporada();
+ if(s===18)montaPO(19);else if(s>18&&s<22){montaPO(s+1);if(s===21&&typeof jogaPB==='function')jogaPB()}else if(s===22)fimTemporada();
  if(typeof sorteiaSemana==='function')sorteiaSemana();
  mexeu();autosave();return true}
 const j2txt=j=>`Jardas totais: ${T(j.a).ab} ${j.st[1].py+j.st[1].ry}, ${T(j.h).ab} ${j.st[0].py+j.st[0].ry}.`;
@@ -302,7 +302,7 @@ function tiraTag(){const p=tagUsada();if(!p||!janelaTag()||p.anos!==2||!p.tag)re
 const antesVirada=()=>!(G.fase==='off'&&(virou()||G.et==='camp'));
 const viraAno=()=>G.fase==='off'&&antesVirada();
 function tetoLivre(p){if(G.op.semTeto)return 999;const m=p.t===G.eu;if(viraAno())return Math.round((G.teto*1.055-elenco(G.eu).filter(x=>x!==p&&x.anos>1).reduce((s,x)=>s+salEm(x),0)-(meu().mortoP||0))*10)/10;return Math.round((espaco(G.eu)+(m?p.sal:0))*10)/10}
-function pedida(p,i=G.eu){const b=salMerc(p),t=T(i);const x=1.04-(t.rep-70)*.0022-(pct(t)>.6?.03:0)+(p.t===i&&p.mor<45?.12:0);return Math.max(1,Math.round(b*x*(typeof pedePer==='function'?pedePer(p,i):1)*10)/10)}
+function pedida(p,i=G.eu){const b=salMerc(p),t=T(i);const x=1.04-(t.rep-70)*.0022-(pct(t)>.6?.03:0)+(p.t===i&&p.mor<45?.12:0);return Math.max(1,Math.round(b*x*(typeof pedePer==='function'?pedePer(p,i):1)*(typeof valPB==='function'?valPB(p):1)*10)/10)}
 function contrata(p,i,sal,anos){delete p.ir;delete p.re;delete p.tag;p.t=i;p.sal=sal;p.anos=anos;p.mor=72;p.lst=0;numera(p);acertaDep(T(i));mexeu()}
 function interesse(p,sal,anos,i=G.eu){const pd=pedida(p,i);let r=sal/pd;if(p.idade<27&&anos>4)r-=.05;if(p.idade>30&&anos>=2)r+=.03;if(p.idade>=33&&anos>3)r-=.02;if(anos===1&&p.o>75)r-=.05;return r}
 function respProposta(p,sal,anos){const r=interesse(p,sal,anos);if(r>=1)return{ok:1};if(r>.93&&R()<(typeof cedePer==='function'?cedePer(p):.4))return{ok:1};return{ok:0,c:Math.round(pedida(p)*(1+(anos===1&&p.o>75?.05:0))*10)/10}}
