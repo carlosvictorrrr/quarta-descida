@@ -341,11 +341,13 @@ function treinos(){G.evo=[];const aj=cl(((G.m0||69)-mediaLiga())*.55,-2,1);for(c
 let _sv=null,slotAtual=1;const DBN='quarta-descida';let _mem={};
 function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
 async function dbOp(m,f){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('s',m),q=f(t.objectStore('s'));t.oncomplete=()=>{d.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}
-const meta=()=>({t:G.eu,ano:G.ano+(G.pre?1:0),pre:G.pre?1:0,sem:G.sem,fase:G.fase,et:G.et,n:G.tec.n,q:Date.now(),r:`${meu().v}-${meu().d}`});
+// dificuldade: nome e cor (verde, azul e vermelho) em css .dif
+const DIFS=['Fácil','Normal','Difícil'],selo_dif=d=>DIFS[d]?`<span class="dif d${d}">${DIFS[d]}</span>`:'';
+const meta=()=>({c:G.cid||'',d:G.op.dif,t:G.eu,ano:G.ano+(G.pre?1:0),pre:G.pre?1:0,sem:G.sem,fase:G.fase,et:G.et,n:G.tec.n,q:Date.now(),r:`${meu().v}-${meu().d}`});
 let estadoSave='';
-async function salva(slot=slotAtual){const cp=JSON.stringify(G),m=meta();try{await dbOp('readwrite',s=>{s.put(cp,'g'+slot);return s.put(m,'m'+slot)});estadoSave='ok';return true}catch(e){_mem['g'+slot]=cp;_mem['m'+slot]=m;estadoSave='mem';return false}}
+async function salva(slot=slotAtual){if(!G.cid&&typeof novoCid==='function')G.cid=novoCid();const cp=JSON.stringify(G),m=meta(),sn=typeof sincOn==='function'&&sincOn(),an=sn?await cidDoSlot(slot):'';try{await dbOp('readwrite',s=>{s.put(cp,'g'+slot);return s.put(m,'m'+slot)});estadoSave='ok';if(sn){if(an&&an!==m.c)saiuDoSlot(an);sincMudou()}return true}catch(e){_mem['g'+slot]=cp;_mem['m'+slot]=m;estadoSave='mem';return false}}
 async function lista(){const o={};for(let i=1;i<=6;i++){try{o[i]=await dbOp('readonly',s=>s.get('m'+i))||_mem['m'+i]}catch(e){o[i]=_mem['m'+i]}}return o}
 async function carrega(slot){let s;try{s=await dbOp('readonly',x=>x.get('g'+slot))}catch(e){}s=s||_mem['g'+slot];if(!s)return false;G=JSON.parse(s);slotAtual=slot;mexeu();return true}
-async function apaga(slot){delete _mem['g'+slot];delete _mem['m'+slot];delete _mem['c'+slot];try{await dbOp('readwrite',s=>{s.delete('g'+slot);s.delete('c'+slot);return s.delete('m'+slot)})}catch(e){}}
-function autosave(){if(typeof indexedDB==='undefined')return;clearTimeout(_sv);_sv=setTimeout(()=>salva(),500)}
+async function apaga(slot){const sc=typeof sincOn==='function'&&sincOn()?await cidDoSlot(slot):'';delete _mem['g'+slot];delete _mem['m'+slot];delete _mem['c'+slot];try{await dbOp('readwrite',s=>{s.delete('g'+slot);s.delete('c'+slot);return s.delete('m'+slot)})}catch(e){}if(sc)await saiuDoSlot(sc)}
+function autosave(){if(typeof indexedDB==='undefined')return;clearTimeout(_sv);_sv=setTimeout(()=>{_sv=0;if(G)salva()},500)}
 function valido(o){return !!(o&&o.v===1&&Array.isArray(o.ts)&&o.ts.length===32&&o.ps&&o.tec&&Array.isArray(o.jogos)&&Number.isInteger(o.eu))}
