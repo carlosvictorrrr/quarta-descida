@@ -3,10 +3,10 @@ const DRV = { on: true, vel: 1, t: 0, fase: 'relogio', ult: null, dur: 0 };
 // numa carreira nova o draft espera: a pessoa vê o aviso e começa quando quiser
 const drEspera = () => !!(G && G.pre && G.fase === 'off' && G.et === 'draft' && G.dr && !G.dr.ok && !G.dr.k);
 const drAtivo = () => G && !P && G.fase === 'off' && G.et === 'draft' && G.dr && G.dr.k < G.dr.seq.length && !drEspera();
-const drMeu = () => drAtivo() && G.dr.seq[G.dr.k].d === G.eu;
+const drMeu = () => drAtivo() && G.dr.seq[G.dr.k].d === G.eu && !auxOn('draft');
 const drTempo = f => { const r = G.dr.seq[Math.min(G.dr.k, G.dr.seq.length - 1)].r, x = r === 1 ? [1500, 1500] : r <= 3 ? [750, 850] : [380, 480]; return x[f] / DRV.vel; };
 function salaHTML() {
-  const d = G.dr, x = d.seq[d.k], meuT = x && x.d === G.eu, t = x && T(x.d), u = DRV.ult && d.f.find(f => f.p === DRV.ult), p = u && Pj(u.p), kt = u && (u.t === G.eu ? kitId(G.eu, uniT().casa) : UNIS[u.t][0]), prox = d.seq.slice(d.k + 1, d.k + 7);
+  const d = G.dr, x = d.seq[d.k], meuT = x && x.d === G.eu && !auxOn('draft'), t = x && T(x.d), u = DRV.ult && d.f.find(f => f.p === DRV.ult), p = u && Pj(u.p), kt = u && (u.t === G.eu ? kitId(G.eu, uniT().casa) : UNIS[u.t][0]), prox = d.seq.slice(d.k + 1, d.k + 7);
   const minhas = d.seq.map((s, i) => ({ s, i })).filter(z => z.s.d === G.eu && z.i >= d.k), falta = minhas.length ? minhas[0].i - d.k : -1;
   return `<div class="sl1 ${meuT ? 'vez' : ''}" style="--sc:${cor(t.c1)};--so:${sobre(cor(t.c1))}"><div class="slt">${escudo(t, 78)}<div><span>${x.r}ª rodada, escolha ${d.k + 1}</span><h2>${meuT ? 'É a sua vez' : esc(t.no)}</h2><span>${meuT ? 'Escolha um jogador na lista abaixo' : DRV.on ? 'no relógio' : 'em pausa'}</span></div></div>${meuT ? '' : `<div class="rel"><i class="${DRV.on && DRV.fase === 'relogio' ? 'anda' : ''}" style="animation-duration:${DRV.dur || 1}ms"></i></div>`}</div>
   <div class="sl2 ${p ? 'tem' : ''} ${DRV.fase === 'revela' ? 'nova' : ''}" ${p ? `style="--sc:${cor(T(u.t).c1)};--so:${sobre(cor(T(u.t).c1))}"` : ''}>${p ? `<div class="slb">${boneco(kt, p.num || 1, 58)}</div><div><span>Escolha ${u.n}, ${esc(T(u.t).no)}</span><h2>${esc(p.n)}</h2><span>${POS[p.pos].n}${p.fac ? ', ' + esc(p.fac) : ''}</span></div>${escudo(T(u.t), 54)}` : `<p>As escolhas aparecem aqui, uma a uma.</p>`}</div>

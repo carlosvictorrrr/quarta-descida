@@ -1,6 +1,6 @@
 // Menu em cinco grupos. No computador todas as telas ficam numa linha, separadas por grupo; em telas menores há uma barra fixa embaixo.
-const PAGS = { painel: 'Painel', msgs: 'Mensagens', guia: 'Guia', opcoes: 'Opções', elenco: 'Elenco', tatica: 'Tática', treino: 'Treino', agenda: 'Jogos', tabela: 'Classificação', stats: 'Estatísticas', mercado: 'Mercado', draft: 'Draft', clube: 'Clube', carreira: 'Carreira' };
-const GRUPOS_M = [['ini', 'Início', ['painel', 'msgs', 'guia', 'opcoes']], ['time', 'Time', ['elenco', 'tatica', 'treino']], ['liga', 'Liga', ['agenda', 'tabela', 'stats']], ['merc', 'Mercado', ['mercado', 'draft']], ['club', 'Clube', ['clube', 'carreira']]];
+const PAGS = { painel: 'Painel', msgs: 'Mensagens', guia: 'Guia', opcoes: 'Opções', elenco: 'Elenco', tatica: 'Tática', treino: 'Treino', aux: 'Auxiliar', agenda: 'Jogos', tabela: 'Classificação', stats: 'Estatísticas', mercado: 'Mercado', draft: 'Draft', clube: 'Clube', carreira: 'Carreira' };
+const GRUPOS_M = [['ini', 'Início', ['painel', 'msgs', 'guia', 'opcoes']], ['time', 'Time', ['elenco', 'tatica', 'treino', 'aux']], ['liga', 'Liga', ['agenda', 'tabela', 'stats']], ['merc', 'Mercado', ['mercado', 'draft']], ['club', 'Clube', ['clube', 'carreira']]];
 const grupoDe = v => (GRUPOS_M.find(g => g[2].includes(v)) || GRUPOS_M[0])[0];
 const ICM = {
   ini: '<path d="M3.500 11L12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/>', time: '<path d="M12 3l7.500 2.500V11c0 5-3.200 8.300-7.500 10-4.300-1.700-7.500-5-7.500-10V5.500zM9 11.500h6M12 8.500v6"/>', liga: '<path d="M7.500 4h9v5.500a4.500 4.500 0 01-9 0zM7.500 6H4c0 3 1.200 4.800 3.800 5M16.500 6H20c0 3-1.200 4.800-3.800 5M12 14v3.500M8.500 20.500h7M9.500 20.500c0-2 1-3 2.500-3s2.500 1 2.500 3"/>',
@@ -26,6 +26,7 @@ const DICAS = {
   'tatica|plano': ['Plano de jogo', 'Procure esquemas com encaixe alto: o número diz quanto o seu elenco combina com cada um.'],
   'tatica|ordens': ['Ordens automáticas', 'São regras que o auxiliar cumpre sozinho na partida, como segurar o relógio quando você vence no fim.'],
   treino: ['Treino', 'Cada jogador em treino melhora um atributo aos poucos. O auxiliar já cuida disso. Se quiser decidir, toque em Eu escolho.'],
+  aux: ['Auxiliar', 'Escolha o que é seu e o que ele resolve. Dá para mudar quando quiser, e ele anota tudo o que faz.'],
   'agenda|cal': ['Calendário', 'Toque num dia para ver o que acontece nele. As outras abas trazem os seus jogos e as rodadas da liga.'],
   tabela: ['Classificação', 'Os quatro campeões de divisão e mais três times de cada conferência vão aos playoffs. O primeiro folga na rodada inicial.'],
   'stats|jog': ['Líderes da liga', 'Mude a categoria para ver quem lidera em cada número. Em Prêmios ficam os jogadores da semana e o Pro Bowl.'],

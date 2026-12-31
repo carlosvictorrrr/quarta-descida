@@ -42,7 +42,7 @@ function fazDia(x) {
 function restoSemana() { const D = diasDe(G.sem); for (let k = G.ds || 0; k < D.length; k++) if (D[k].tp !== 'jogo') fazDia(D[k]); G.ds = 0; }
 function avancaDia() {
   const { D, k } = diaAgora(), x = D[k], segue = () => { const r = x.tp === 'col' ? [] : fazDia(x); G.ds = k + 1; const L = jogaAte(x.d); muda(); if (scrollY > 200) scrollTo(0, 0); const t = [r.length ? r.slice(0, 2).join('. ') + (r.length > 2 ? ` e mais ${r.length - 2}` : '') : '', L.length ? L.slice(0, 3).map(j => `${T(j.a).ab} ${j.as}, ${T(j.h).ab} ${j.hs}`).join(' | ') : ''].filter(Boolean).join('. '); aviso(t || `${TP_DIA[x.tp][0]}: ${TP_DIA[x.tp][1].toLowerCase()}.`); };
-  if (x.tp === 'col') coletiva(segue); else segue();
+  if (x.tp === 'col' && !auxOn('col')) coletiva(segue); else segue();
 }
 
 // ---- entrevista coletiva ----

@@ -217,7 +217,7 @@ function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoS
  if(s>=8&&s<18&&G.op.dem&&meu().dir<7&&!(G.modoC==='ini'&&!G.tec.h.length))return demite('A diretoria perdeu a confiança no seu trabalho.');
  G.sem++;
  if(s===18)montaPO(19);else if(s>18&&s<22){montaPO(s+1);if(s===21&&typeof jogaPB==='function')jogaPB()}else if(s===22)fimTemporada();
- if(typeof sorteiaSemana==='function')sorteiaSemana();
+ if(typeof sorteiaSemana==='function')sorteiaSemana();if(typeof cuidaAux==='function')cuidaAux();
  mexeu();autosave();return true}
 const j2txt=j=>`Jardas totais: ${T(j.a).ab} ${j.st[1].py+j.st[1].ry}, ${T(j.h).ab} ${j.st[0].py+j.st[0].ry}.`;
 function montaPO(s){const jg=(h,a)=>{const id=G.jogos.length;G.jogos.push({id,s,h,a,cl:clima(T(h),s)})},marca=()=>{if(typeof marcaDias==='function')marcaDias(G.jogos.filter(j=>j.s===s),s)};
@@ -350,6 +350,7 @@ const ETAPAS=[['balanco','Balanço'],['draft','Draft'],['renov','Renovações'],
 const virou=()=>!!G.pre||Array.isArray(G.mov);
 function aoCamp(){G.et='camp';if(G.pre)G.evo=[];else treinos();for(const t of G.ts)if(t.i!==G.eu)completa(t.i)}
 function avancaEtapa(){
+ if(typeof auxCamp==='function')auxCamp();
  if(G.et==='balanco'){if(typeof viraReservas==='function')viraReservas();G.aposent=[];for(const p of Object.values(G.ps)){if(p.t===-2)continue;const x=p.idade-POS[p.pos].d;if(x>=1&&R()<.13*x+(p.t===-1?.35:0)){G.aposent.push({n:p.n,pos:p.pos,t:p.t,o:p.o});if(p.t===G.eu&&p.re)prende(meu(),adiado(p));delete G.ps[p.id]}}G.ts.forEach(t=>acertaDep(t));mexeu();G.et='draft';iniciaDraft()}
  else if(G.et==='draft'){while(G.dr.k<G.dr.seq.length)draftPasso();G.dc.ids.forEach(id=>{const p=Pj(id);if(p&&p.t===-2){p.t=-1;p.cal=G.ano+1;p.anos=0}});G.dfeito=G.ano;if(virou())aoCamp();else G.et='renov'}
  else if(G.et==='renov'){const usou=new Set();for(const p of Object.values(G.ps)){if(p.t<0)continue;p.anos--;if(p.re&&p.re.a===G.ano)p.sal=cent(p.re.b+p.re.m);if(p.anos<=0){delete p.re;if(p.t!==G.eu){const sal=pedida(p,p.t);const L=nec(p.t,p.pos);if(p.o>=L.p-1&&p.o>63&&R()<.68&&folha(p.t)+sal-p.sal<G.teto*.94){p.sal=sal;p.anos=ri(1,4);continue}if(p.o>=83&&!usou.has(p.t)&&R()<.55){const v=valorTag(p);if(folha(p.t)+v-p.sal<G.teto*.98){usou.add(p.t);p.sal=v;p.anos=1;p.tag={a:G.ano+1,n:vezTag(p)};if(usou.size<=4)noticia(`${T(p.t).no} segura ${p.n} com a franchise tag`,`${POS[p.pos].n}, geral ${p.o}, fica por mais um ano e recebe ${din(v)}.`,'mercado');continue}}}else if(p.auto){}
@@ -362,6 +363,7 @@ function avancaEtapa(){
  else if(G.et==='camp'){const L=naAtiva(G.eu).length;if(L>53)return'Corte o elenco para 53 jogadores antes de começar a temporada.';if(espaco(G.eu)<0)return'A folha está acima do teto salarial.';completa(G.eu,false);
   G.ano++;G.pre=0;delete G.picks[G.ano];novosPicks(G.ano+2);if(!G.picks[G.ano+1])novosPicks(G.ano+1);const fas=Object.values(G.ps).filter(p=>p.t===-1).sort((a,b)=>b.o-a.o);const cnt={};fas.forEach((p,i)=>{cnt[p.pos]=(cnt[p.pos]||0)+1;if(i>260&&cnt[p.pos]>6)delete G.ps[p.id]});
   G.ts.forEach(t=>{t.fc=forcaT(t.i).tot;if(t.i!==G.eu){for(const k in t.staff)if(R()<.25)t.staff[k]=novoStaff(k,cl(gau(68,9),45,95));if(t.caixa>90&&R()<.4){const k=pick(Object.keys(OBRAS));if(t.obra[k]<6){t.obra[k]++;t.caixa-=40}}}});G.dr=null;G.prop=[];G.mov=null;G.evo=null;G.convites=[];abreTemporada()}
+ if(typeof cuidaAux==='function')cuidaAux();
  autosave()}
 function diaFA(){const L=Object.values(G.ps).filter(p=>p.t===-1&&p.o>=64).sort((a,b)=>b.o-a.o);const n=[26,34,44,60,80][G.dia-1];let c=0;for(const p of L){if(c>=n)break;const C=G.ts.filter(t=>t.i!==G.eu&&elenco(t.i).length<62&&espaco(t.i)>pedida(p,t.i)+4).map(t=>({t,x:p.o-nec(t.i,p.pos).p+R()*7+(elenco(t.i).filter(q=>q.pos===p.pos).length<POS[p.pos].k?5:-4)})).sort((a,b)=>b.x-a.x)[0];if(C&&C.x>0){const s=pedida(p,C.t.i);contrata(p,C.t.i,s,ri(1,4));G.mov.unshift({n:p.n,pos:p.pos,o:p.o,de:p.de??-1,p:C.t.i,s});c++}}G.mov=G.mov.slice(0,120)}
 function mediaLiga(){const L=Object.values(G.ps).filter(p=>p.t>=0);return L.reduce((a,p)=>a+p.o,0)/L.length}
