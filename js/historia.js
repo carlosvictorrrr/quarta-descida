@@ -64,6 +64,15 @@ const romano = n => [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 
 const nmr = v => (Math.round(v * 10) / 10).toLocaleString("pt-BR");
 const titReais = i => FINAIS.filter(f => f.c === i).length;
 
+// técnicos com dois ou mais Super Bowls; as temporadas apontam para FINAIS, de onde vem o time
+const TEC_SB = { 'Bill Belichick': [2001, 2003, 2004, 2014, 2016, 2018], 'Chuck Noll': [1974, 1975, 1978, 1979], 'Bill Walsh': [1981, 1984, 1988], 'Joe Gibbs': [1982, 1987, 1991], 'Andy Reid': [2019, 2022, 2023], 'Vince Lombardi': [1966, 1967], 'Tom Landry': [1971, 1977], 'Don Shula': [1972, 1973], 'Tom Flores': [1980, 1983], 'Bill Parcells': [1986, 1990], 'George Seifert': [1989, 1994], 'Jimmy Johnson': [1992, 1993], 'Mike Shanahan': [1997, 1998], 'Tom Coughlin': [2007, 2011] };
+function hallFama(min = 2) {
+  const L = Object.entries(TEC_SB).map(([n, a]) => ({ n, tit: a.map(ano => ({ ano, t: FINAIS.find(f => f.ano === ano).c })) })), jogo = {};
+  G.ts.forEach(t => t.hist.forEach(h => { if (h.c) (jogo[h.tec] = jogo[h.tec] || []).push({ ano: h.ano, t: t.i }); }));
+  for (const n in jogo) L.push({ n, meu: n === G.tec.n, jogo: 1, tit: jogo[n].sort((a, b) => a.ano - b.ano) });
+  L.sort((a, b) => b.tit.length - a.tit.length || a.tit[0].ano - b.tit[0].ano); return L.filter(x => x.tit.length >= min).map((x, i, R) => ({ ...x, pos: R.findIndex(y => y.tit.length === x.tit.length) + 1 }));
+}
+
 // ---- recordes da NFL ----
 // grupo;chave;nome;marca;dono (n: quanto menor, melhor)
 const RNFL = [
@@ -124,6 +133,13 @@ function vHistoria() {
   <tr class="gr"><td colspan="5">Na história da NFL</td></tr>${real.map(x => `<tr class="${x.c === G.eu ? 'eu' : ''}"><td class="e"><b>${sb(x.ano)}</b> <span class="mu sm">${x.ano}</span></td><td class="e">${nm(x.c, x.nc)}</td><td class="e">${x.pc} a ${x.pv}${x.ot ? '<div class="mu sm">na prorrogação</div>' : ''}</td><td class="e">${nm(x.v, x.nv)}</td><td class="e">${esc(x.mvp)}</td></tr>`).join('')}</tbody></table></div></section>
   <div class="col"><section class="p"><h3>Títulos por franquia</h3>${tit.map(x => `<div class="fq ${x.t.i === G.eu ? 'eu' : ''}">${helm(x.t, 30)}<div>${tl(x.t.i)}<div class="bar"><i style="width:${x.r / mx * 100}%;float:left"></i><i style="width:${x.g / mx * 100}%;background:var(--flag)"></i></div></div><b>${x.r + x.g}</b></div>`).join('')}<p class="sm mu" style="margin-top:10px">${G.ts.some(t => t.tit.length) ? 'Em amarelo, os títulos ganhos na sua carreira. ' : ''}Ainda sem título: ${G.ts.filter(t => !titReais(t.i) && !t.tit.length).map(t => esc(t.no)).join(', ') || 'ninguém'}.</p></section>
   ${G.hist.length ? `<section class="p"><h3>Suas temporadas</h3>${G.hist.map(x => `<div class="item"><div><b>${x.ano}</b>, ${esc(T(x.eu).no)} ${x.rec}<div class="sm mu">${x.pr.mvp ? `MVP da temporada: ${esc(x.pr.mvp.n)}, ${T(x.pr.mvp.t).ab}` : ''}</div></div></div>`).join('')}</section>` : ''}</div></div>`;
+}
+const TROFEU = '<svg width="24" height="30" viewBox="0 0 24 30" aria-hidden="true"><path d="M9 13l-4 15h14l-4-15z" fill="#d9a900"/><path d="M12 13l1 15h6l-4-15z" fill="#a87f00"/><g transform="rotate(-24 12 9)"><path d="M1 9C5 3.500 8.500 2 12 2s7 1.500 11 7c-4 5.500-7.500 7-11 7S5 14.500 1 9z" fill="#ffd21f"/><path d="M7.500 9h9M9.500 7v4M12 7v4M14.500 7v4" stroke="#6b4f00" stroke-width="1.300" stroke-linecap="round"/></g></svg>';
+function vHall() {
+  const L = hallFama(), eu = L.find(x => x.meu), k = G.tec.tit, anos = x => { const g = []; x.tit.forEach(s => { const u = g.find(q => q.t === s.t); u ? u.a.push(s.ano) : g.push({ t: s.t, a: [s.ano] }); }); return g.map(q => `<span class="li" style="flex-wrap:nowrap;align-items:center">${helm(T(q.t), 28)}<span>${tl(q.t)} <span class="mu sm">${q.a.join(', ')}</span></span></span>`).join(''); };
+  return `<section class="p"><div class="cab"><div><h3>Hall da Fama</h3><p class="mu">Técnicos com dois ou mais Super Bowls. Os anos são os das temporadas.</p></div><span class="mu">${L.length} técnicos</span></div>
+  <p class="hfe ${eu ? 'sim' : ''}">${eu ? `<b>Você está aqui, em ${eu.pos}º lugar</b>, com ${k} títulos.` : k === 1 ? '<b>Falta um.</b> Vença mais um Super Bowl para entrar.' : '<b>Seu nome cabe aqui.</b> Vença dois Super Bowls para entrar.'}</p>
+  ${L.map(x => `<div class="hf ${x.meu ? 'eu' : ''}"><b class="hp">${x.pos}º</b><div><b class="hn">${esc(x.n)}</b>${x.jogo ? ` <span class="mu sm">${x.meu ? 'você' : 'da sua carreira'}</span>` : ''}<div class="ha">${anos(x)}</div></div><div class="ht" role="img" aria-label="${x.tit.length} Super Bowls">${TROFEU.repeat(Math.min(x.tit.length, 10))}<b>${x.tit.length}</b></div></div>`).join('')}</section>`;
 }
 function vRecordes() {
   preparaMarcas(); const E = elenco(G.eu), L = Object.values(G.ps).filter(p => p.t >= -1), n = RNFL.filter(r => G.mel[r.id] && G.mel[r.id].b).length;
