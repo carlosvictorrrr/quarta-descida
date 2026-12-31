@@ -1,1 +1,103 @@
-{"v":1,"times":{},"jogadores":null}
+{
+ "v": 1,
+ "em": 1798687067334,
+ "times": {
+  "BUF": {
+   "logo": "nuvem/logos/BUF.png?v=1798687067334"
+  },
+  "MIA": {
+   "logo": "nuvem/logos/MIA.png?v=1798687067334"
+  },
+  "NE": {
+   "logo": "nuvem/logos/NE.png?v=1798687067334"
+  },
+  "NYJ": {
+   "logo": "nuvem/logos/NYJ.png?v=1798687067334"
+  },
+  "BAL": {
+   "logo": "nuvem/logos/BAL.png?v=1798687067334"
+  },
+  "CIN": {
+   "logo": "nuvem/logos/CIN.png?v=1798687067334"
+  },
+  "CLE": {
+   "logo": "nuvem/logos/CLE.png?v=1798687067334"
+  },
+  "PIT": {
+   "logo": "nuvem/logos/PIT.png?v=1798687067334"
+  },
+  "HOU": {
+   "logo": "nuvem/logos/HOU.png?v=1798687067334"
+  },
+  "IND": {
+   "logo": "nuvem/logos/IND.png?v=1798687067334"
+  },
+  "JAX": {
+   "logo": "nuvem/logos/JAX.png?v=1798687067334"
+  },
+  "TEN": {
+   "logo": "nuvem/logos/TEN.png?v=1798687067334"
+  },
+  "DEN": {
+   "logo": "nuvem/logos/DEN.png?v=1798687067334"
+  },
+  "KC": {
+   "logo": "nuvem/logos/KC.png?v=1798687067334"
+  },
+  "LV": {
+   "logo": "nuvem/logos/LV.png?v=1798687067334"
+  },
+  "LAC": {
+   "logo": "nuvem/logos/LAC.png?v=1798687067334"
+  },
+  "DAL": {
+   "logo": "nuvem/logos/DAL.png?v=1798687067334"
+  },
+  "NYG": {
+   "logo": "nuvem/logos/NYG.png?v=1798687067334"
+  },
+  "PHI": {
+   "logo": "nuvem/logos/PHI.png?v=1798687067334"
+  },
+  "WAS": {
+   "logo": "nuvem/logos/WAS.png?v=1798687067334"
+  },
+  "CHI": {
+   "logo": "nuvem/logos/CHI.png?v=1798687067334"
+  },
+  "DET": {
+   "logo": "nuvem/logos/DET.png?v=1798687067334"
+  },
+  "GB": {
+   "logo": "nuvem/logos/GB.png?v=1798687067334"
+  },
+  "MIN": {
+   "logo": "nuvem/logos/MIN.png?v=1798687067334"
+  },
+  "ATL": {
+   "logo": "nuvem/logos/ATL.png?v=1798687067334"
+  },
+  "CAR": {
+   "logo": "nuvem/logos/CAR.png?v=1798687067334"
+  },
+  "NO": {
+   "logo": "nuvem/logos/NO.png?v=1798687067334"
+  },
+  "TB": {
+   "logo": "nuvem/logos/TB.png?v=1798687067334"
+  },
+  "ARI": {
+   "logo": "nuvem/logos/ARI.png?v=1798687067334"
+  },
+  "LAR": {
+   "logo": "nuvem/logos/LAR.png?v=1798687067334"
+  },
+  "SF": {
+   "logo": "nuvem/logos/SF.png?v=1798687067334"
+  },
+  "SEA": {
+   "logo": "nuvem/logos/SEA.png?v=1798687067334"
+  }
+ },
+ "jogadores": null
+}
