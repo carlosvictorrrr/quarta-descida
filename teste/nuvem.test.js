@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), http = require('http'), os = r
 const pasta = process.argv[2] || '.', falhas = [];
 const confere = (c, m) => { console.log(c ? 'ok    ' : 'FALHOU', m); if (!c) falhas.push(m); };
 const raiz = path.resolve(__dirname, '..'), site = fs.mkdtempSync(path.join(os.tmpdir(), 'qd-site-'));
-for (const x of ['index.html', 'css', 'js', 'nuvem', 'img']) fs.cpSync(path.join(raiz, x), path.join(site, x), { recursive: true });
+for (const x of ['index.html', 'css', 'js', 'nuvem', 'img', 'versao.json']) fs.cpSync(path.join(raiz, x), path.join(site, x), { recursive: true });
 fs.writeFileSync(site + '/nuvem/base.json', '{"v":1,"times":{"SEA":{"est":"Já Publicado"}},"jogadores":null}');
 const TIPO = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(site, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!f.startsWith(site) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TIPO[f.split('.').pop()] || 'text/plain' }); r.end(fs.readFileSync(f)); });

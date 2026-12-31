@@ -154,5 +154,5 @@ addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(G&&!P&&VIEW
 addEventListener('error',e=>{if(/ResizeObserver/.test(e.message))return;console.error(e.error||e.message);aviso('Algo deu errado nesta ação. O último salvamento continua guardado.')});
 // ---- partida inicial ----
 acoesNuvem();acoesAtualiza();acoesUni();acoesTutorial();
-async function start(d){d=d||{};await carregaNuvem();if(d.N)Object.assign(N,d.N);if(d.slot&&await carrega(d.slot)){if(VIEWS[d.v])U.v=d.v;await abriuCarreira()}else if(d.novo)await novo();else await menu()}
+async function start(d){d=d||{};if(await trocaVersao())return;await carregaNuvem();if(d.N)Object.assign(N,d.N);if(d.slot&&await carrega(d.slot)){if(VIEWS[d.v])U.v=d.v;await abriuCarreira()}else if(d.novo)await novo();else await menu()}
 {const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({slot:G?slotAtual:0,v:U.v,N,novo:!G&&!!$('#nn')}));if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data)}

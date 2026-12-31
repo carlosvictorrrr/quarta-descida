@@ -20,6 +20,14 @@ python3 ferramentas/gera_elencos.py 2026 PASTA_DOS_DADOS
 
 O script baixa os dados abertos do [nflverse](https://github.com/nflverse/nflverse-data) e refaz `js/elencos.js`. As notas são estimativas do jogo.
 
+## Antes de publicar uma mudança no código
+
+```bash
+node ferramentas/versao.js
+```
+
+Isso dá um endereço novo aos arquivos, para o navegador de quem joga não misturar versões.
+
 ## Testes
 
 ```bash
