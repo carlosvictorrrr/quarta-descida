@@ -100,20 +100,21 @@ async function temVersaoNova() {
 }
 // devolve true se a página vai recarregar; tenta uma vez só por versão, para nunca entrar em ciclo
 async function trocaVersao() { if (!await temVersaoNova()) return false; try { if (sessionStorage.getItem('qd-versao') === versaoNova) return false; sessionStorage.setItem('qd-versao', versaoNova); } catch (e) { return false; } location.reload(); return true; }
-function avisaVersao() { if (!versaoNova || $('#nova') || P) return; const d = document.createElement('div'); d.id = 'nova'; d.innerHTML = `<span><b>Saiu uma versão nova do jogo.</b> Sua carreira fica salva.</span>${b('versaoja', 'Atualizar agora', '', 'go')}`; document.body.prepend(d); }
+function avisaVersao() { if (!versaoNova || $('#nova') || P) return; const d = document.createElement('div'); d.id = 'nova'; d.innerHTML = `<span><b>Tem atualização do jogo.</b> Sua carreira fica salva.</span>${b('versaoja', 'Atualizar', '', 'go')}`; document.body.prepend(d); }
 
 // ---- quando conferir ----
 let _conf = 0;
-async function abriuCarreira() { if (G.op.ev === undefined) G.op.ev = true; const m = await atualizaSave(); render(1); if (!G.lista) perguntaReais(); else if (G.tut && !G.tut.ini) tutCarreira(); return m; }
+async function abriuCarreira() { if (G.op.ev === undefined) G.op.ev = true; renovaPat(); const m = await atualizaSave(); render(1); if (!G.lista) perguntaReais(); else if (G.tut && !G.tut.ini) tutCarreira(); return m; }
 // procura novidades com a página aberta: ao voltar para a aba e ao terminar uma partida
 async function procura(agora) {
-  if (!agora && Date.now() - _conf < 120000) return; _conf = Date.now(); if (versaoNova || await temVersaoNova()) avisaVersao(); if (await baixaNuvem()) aplicaNuvem();
+  if (!agora && Date.now() - _conf < 60000) return; _conf = Date.now(); if (versaoNova || await temVersaoNova()) avisaVersao(); if (await baixaNuvem()) aplicaNuvem();
   if (G && !P && await atualizaSave({ avisa: agora }) && !$('#dlg').open && $('.topo')) render();
 }
-addEventListener('visibilitychange', () => { if (!document.hidden) procura(); }, true);
+addEventListener('visibilitychange', () => { if (!document.hidden) procura(); }, true); addEventListener('focus', () => procura());
+setInterval(() => { if (!document.hidden) procura(); }, 90000);   // com a página aberta, confere de tempos em tempos
 function cAtualiza() {
   const re = G.lista === 'reais'; return `<section class="p"><h2>Atualizações</h2><p class="mu">Logos, nomes de times e estádios novos entram nesta carreira sozinhos.${re ? ' As mudanças na lista de jogadores também.' : ''}</p>
-  ${re || G.att === 0 ? `<label class="ck"><input type="checkbox" data-c="att" ${re ? 'checked' : ''}><span>Receber atualizações de jogadores<small>Nomes, notas, idades e transferências. O seu elenco nunca perde nem ganha jogador sozinho.</small></span></label>` : ''}<div class="li" style="margin-top:8px">${b('procura', 'Procurar atualização agora')}${re || G.att === 0 ? '' : b('perguntareais', 'Trazer os elencos da NFL', '', 'go')}${b('desfazatt', 'Desfazer a última atualização')}</div>${VERSAO ? `<p class="sm mu" style="margin-top:10px">Versão do jogo: ${esc(VERSAO)}</p>` : ''}</section>`;
+  ${re || G.att === 0 ? `<label class="ck"><input type="checkbox" data-c="att" ${re ? 'checked' : ''}><span>Receber atualizações de jogadores<small>Nomes, notas, idades e transferências. O seu elenco nunca perde nem ganha jogador sozinho.</small></span></label>` : ''}<div class="li" style="margin-top:8px">${b('procura', 'Procurar atualização agora')}${re || G.att === 0 ? '' : b('perguntareais', 'Trazer os elencos da NFL', '', 'go')}${b('desfazatt', 'Desfazer a última atualização')}</div>${VERSAO ? `<p class="sm mu" style="margin-top:10px">Versão do jogo: ${esc(VERSAO)}${versaoNova ? '. Há uma mais nova' : ''}</p>${versaoNova ? b('versaoja', 'Atualizar', '', 'go') : ''}` : ''}</section>`;
 }
 function acoesAtualiza() {
   Object.assign(AC, { async versaoja() { if (G) await salva(); try { sessionStorage.removeItem('qd-versao'); } catch (e) {} location.reload(); }, trazreais: trazReais, ficainv() { G.lista = 'inv'; fechaD(); muda(); }, perguntareais: perguntaReais, procura: () => procura(true),

@@ -103,7 +103,7 @@ async function roda(p){while(P===p&&!p.m.over){
  if(P===p)acabou(p)}
 function intervalo(p){const m=p.m,d=m.sc[p.e]-m.sc[1-p.e];dlg('<div><h2>Intervalo</h2></div>',`<p>${d>0?`Você vence por ${d}.`:d<0?`Você perde por ${-d}.`:'Tudo igual.'} O que dizer no vestiário?</p><div class="op">${FALAS.map((f,i)=>`<button data-a="mfala" data-x="${i}"><b>${f[0]}</b><small>${f[1]}</small></button>`).join('')}</div><h3>${T(p.j.a).ab} e ${T(p.j.h).ab}</h3>${cmpSt({st:m.st})}`,cor(meu().c1));return new Promise(r=>$('#dlg').addEventListener('close',r,{once:true}))}
 function acabou(p){p.fim=1;p.ms.set(p.j.id,p.m);const s=G.sem;fechaSemana(p.ms);p.campo.posa(p.m);pPlacar();pCtl();pAba();pAcao();p.sem=s;mostra({txt:`Fim de jogo: ${T(p.j.a).no} ${p.m.sc[1]}, ${T(p.j.h).no} ${p.m.sc[0]}.${p.j.mvp?` ${p.j.mvp.n} foi o melhor em campo.`:''}`})}
-function sai(){if(!P)return;P.campo.fim();P=null;fechaD();U.v='painel';render(1);if(!evPendente())procura()}
+function sai(){if(!P)return;P.campo.fim();P=null;fechaD();U.v='painel';render(1);avisaVersao();if(!evPendente())procura()}
 function dTatM(){const m=P.m,y=$('#dlg').open?$('#dlg').scrollTop:0,L=m.L[P.e];dlg('<div><h2>Tática da partida</h2><span>Vale só para este jogo</span></div>',plano(L.tat,L.dep));$('#dlg').scrollTop=y}
 function dSub(){const m=P.m,y=$('#dlg').open?$('#dlg').scrollTop:0,D=m.L[P.e].dep;dlg('<div><h2>Substituições</h2><span>Toque em dois jogadores da mesma posição para trocar</span></div>',`<div class="g2">${PK.filter(k=>D[k].length>1).map(k=>`<div><h3>${POS[k].n}</h3><table><tbody>${D[k].map((p,i)=>`<tr class="${i===POS[k].st-1?'corte':''} ${U.sel===p.id?'eu':''}"><td class="e">${i+1}</td><td class="e"><button class="lk" data-a="mtroca" data-x="${p.id}">${esc(p.n)}</button>${m.fora.has(p.id)||p.inj>0?' <span class="ruim sm">fora</span>':''}</td><td>${bar(p.en)}</td><td><b>${p.o}</b></td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`);$('#dlg').scrollTop=y}
 // ---- ações ----
@@ -154,6 +154,6 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.n&&t.type!==
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(G&&!P&&VIEWS[v]&&v!==U.v){U.v=v;render(1)}});
 addEventListener('error',e=>{if(/ResizeObserver/.test(e.message))return;console.error(e.error||e.message);aviso('Algo deu errado nesta ação. O último salvamento continua guardado.')});
 // ---- partida inicial ----
-acoesNuvem();acoesAtualiza();acoesUni();acoesTutorial();acoesEventos();
+acoesNuvem();acoesAtualiza();acoesUni();acoesTutorial();acoesEventos();acoesPat();
 async function start(d){d=d||{};if(await trocaVersao())return;await carregaNuvem();if(d.N)Object.assign(N,d.N);if(d.slot&&await carrega(d.slot)){if(VIEWS[d.v])U.v=d.v;await abriuCarreira()}else if(d.novo)await novo();else await menu()}
 {const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({slot:G?slotAtual:0,v:U.v,N,novo:!G&&!!$('#nn')}));if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data)}

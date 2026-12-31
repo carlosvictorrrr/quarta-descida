@@ -136,14 +136,12 @@ function abreTemporada(){const rk=G.ultRank||G.ord0;
  G.ofPat=ofertasPat();G.patr=null;defineMeta();
  noticia(`Começa a temporada ${G.ano}`,`Trinta e dois times, 18 semanas e uma vaga no Super Bowl. ${nomeT(T([...G.ts].sort((a,b)=>forcaT(a.i).rk-forcaT(b.i).rk)[0].i))} aparece como time mais forte no papel.`,'liga');
  msg('Diretoria',`Meta da temporada: ${G.meta.n}`,`A diretoria do ${meu().no} espera: ${G.meta.n.toLowerCase()}. Ficar longe disso coloca o seu cargo em risco.`);
- msg('Marketing','Escolha o patrocinador',`Há três propostas de patrocínio na mesa. Sem escolha, o clube joga sem essa receita.`,'patrocinio')}
+ msg('Marketing','Escolha o patrocinador',`Há seis marcas na mesa, cada uma com um tipo de contrato. Sem escolha, o clube joga sem essa receita.`,'patrocinio')}
 function defineMeta(){const r=forcaT(G.eu).rk;let k=r<=4?4:r<=9?3:r<=16?2:r<=24?1:0;
  // no início de carreira a cobrança cresce por etapas, conforme os anos no time
  if(G.modoC==='ini'){let a=0;for(const h of G.tec.h){if(h.t!==G.eu)break;a++}k=Math.max(Math.min(k+1,a,4),Math.min(k,2))}
  G.meta={k,n:['Vencer pelo menos 5 jogos','Ter campanha positiva','Ir aos playoffs','Vencer um jogo de playoffs','Chegar à final de conferência'][k]}}
 function nivelMeta(){const t=meu(),g=G.jogos.filter(j=>j.s>18&&j.d&&(j.h===G.eu||j.a===G.eu));let n=t.v>=5?0:-1;if(t.v>t.d)n=1;if(g.length||t.seed)n=Math.max(n,2);const w=g.filter(j=>venc(j)===G.eu).length;if(w>=1||t.seed===1)n=Math.max(n,w>=1?3:2);if(g.some(j=>j.s===21))n=4;if(g.some(j=>j.s===22))n=5;if(g.some(j=>j.s===22&&venc(j)===G.eu))n=6;return n}
-function ofertasPat(){const t=meu(),b=28+t.mk*4+t.rep*.35;const M=['Pepe’s Tacos','Ironline Motors','Northwind Air','Copperfield Bank','Redrock Tools','Summit Mobile','Bluejay Insurance','Granite Beer Co.','Harbor Foods','Voltway Energy'];const s=shuf([...M]);
- return[{n:s[0],f:Math.round(b),v:0,p:0,d:'Valor fixo, sem depender de resultado'},{n:s[1],f:Math.round(b*.62),v:Math.round(b*.062*10)/10,p:0,d:'Fixo menor e bônus por vitória'},{n:s[2],f:Math.round(b*.5),v:0,p:Math.round(b*1.05),d:'Fixo baixo e prêmio alto se for aos playoffs'}]}
 const venc=j=>!j.d?-1:j.hs>j.as?j.h:j.as>j.hs?j.a:-1;
 const jogoDe=(i,s=G.sem)=>G.jogos.find(j=>j.s===s&&(j.h===i||j.a===i));
 const pct=t=>{const n=t.v+t.d+t.e;return n?(t.v+t.e/2)/n:0};
@@ -184,7 +182,7 @@ function fechaSemana(ms){const s=G.sem;const js=G.jogos.filter(j=>j.s===s&&!j.d)
  for(const t of G.ts){const x=1/18,cr=G.teto/TETO0;if(s<=18){lanca(t,'Direitos de TV',352*cr*x);lanca(t,'Loja e sócios',(14+t.mk*3.2+t.tor*.22)*x);lanca(t,'Salários',-(folha(t.i)+(t.morto||0))*x);lanca(t,'Comissão técnica',-Object.values(t.staff).reduce((a,b)=>a+b.sal,0)*x);lanca(t,'Operação',-(238*cr+Object.values(t.obra).reduce((a,b)=>a+b,0)*2.6)*x);if(t.i!==G.eu){lanca(t,'Patrocínio',(30+t.mk*4)*x);t.caixa=cl(t.caixa,15,400)}}
   if(t.i===G.eu&&G.patr&&s<=18)lanca(t,'Patrocínio',G.patr.f*x)}
  if(mj&&mj.d){G.jb=null;G.rouco=0;const w=venc(mj),win=w===G.eu,t=meu(),k=G.tec;if(w<0){k.e++;}else win?k.v++:k.d++;
-  if(win&&G.patr&&G.patr.v)lanca(t,'Patrocínio',G.patr.v);
+  pagaPat(mj);
   const dl=w<0?0:win?(1-pv)*13+1.5:-pv*12-1;t.dir=cl(t.dir+dl*(s>18?1.4:.8),0,100);t.tor=cl(t.tor+dl*1.1,0,100);k.rep=cl(k.rep+(win?.35+(1-pv)*.7:-pv*.55),1,99);if(s>18)k.po=(k.po||0)+(win?1:0);
   if(win&&s>18)k.rep=cl(k.rep+1.5,1,99);
   const adv=T(mj.h===G.eu?mj.a:mj.h);const my=mj.h===G.eu?mj.hs:mj.as,ot=mj.h===G.eu?mj.as:mj.hs;
@@ -231,6 +229,7 @@ function fimTemporada(){const f=G.jogos.find(j=>j.s===22),c=venc(f),v=c===f.h?f.
  msg('Diretoria',ok?'Meta cumprida':'Meta não cumprida',ok?`A meta era ${G.meta.n.toLowerCase()} e o time chegou lá.`:`A meta era ${G.meta.n.toLowerCase()}. A diretoria esperava mais.`);
  for(const p of Object.values(G.ps)){if(p.s.j){p.c=p.c||{};for(const c of['py','pt','ry','rt','rc','cy','ct','sk','in','fm','dt'])if(p.s[c])p.c[c]=(p.c[c]||0)+p.s[c];p.h.unshift({ano:G.ano,t:p.t,j:p.s.j,x:resumoS(p),nt:Math.round(mediaN(p)*10)/10,o:p.o});if(p.h.length>16)p.h.pop()}}
  if(typeof marcasTec==='function'&&G.mel)marcasTec();
+ pagaPatFim(ok,c===G.eu);
  // ordem do draft
  const S=resumo(),fase=i=>{const g=G.jogos.filter(j=>j.s>18&&j.d&&(j.h===i||j.a===i));if(!g.length)return T(i).seed?1:0;return i===c?9:Math.max(...g.map(j=>j.s))};
  G.ordD=[...G.ts].sort((a,b)=>fase(a.i)-fase(b.i)||S[a.i].p-S[b.i].p||S[a.i].pp-S[a.i].pc-(S[b.i].pp-S[b.i].pc)).map(t=>t.i);
