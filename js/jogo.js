@@ -2,13 +2,13 @@
 let P=null; // partida em andamento
 const EXDIF=['Seu time rende um pouco mais e as trocas saem mais fáceis','Ninguém leva vantagem','Seu time rende um pouco menos e as trocas custam mais'];
 let N={cal:true,ev:true,modoC:'fav',gen:'h',tut:true,draft:true,lista:'reais',n:'',rep:'60',t:null,dif:'1',dem:true,les:true,semTeto:false,base:'',slot:1};
-const app=()=>$('#app'),calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const app=()=>$('#app');
 let _av=0;function aviso(t){const a=$('#aviso');a.textContent=t;a.classList.add('on');clearTimeout(_av);_av=setTimeout(()=>a.classList.remove('on'),4200)}
 const fechaD=()=>{const d=$('#dlg');if(d.open)d.close()};
 // ---- menu ----
 const mini=(i,w)=>helm({i,ab:TIMES[i][0],c1:TIMES[i][5],c2:TIMES[i][6]},w,i%2);
 async function menu(){if(G&&!P&&_sv){clearTimeout(_sv);_sv=0;await salva()}if(P&&P.campo)P.campo.fim();G=null;P=null;paraAmbiente();fechaD();document.documentElement.style.removeProperty('--c1');const L=await fichas(),u=Object.entries(L).filter(x=>x[1]).sort((a,b)=>b[1].q-a[1].q)[0];
- const S=shuf([...Array(32).keys()]),cs=i=>({c1:TIMES[i][5],c2:TIMES[i][6]});app().innerHTML=`<div class="ini">${cena(cs(S[2]),cs(S[1]))}<div class="cp">${S.slice(0,5).map((i,k)=>`<div style="width:min(${[96,140,210,140,96][k]}px,${[14,19,27,19,14][k]}vw)">${grande({i,ab:TIMES[i][0],c1:TIMES[i][5],c2:TIMES[i][6]},[96,140,210,140,96][k],k>2?1:0)}<span class="nt">${esc(TIMES[i][2])}</span></div>`).join('')}</div><h1><img src="img/logo.svg" alt="Quarta Descida"></h1><p>Assuma um dos 32 times da NFL, monte o elenco, chame as jogadas e leve o troféu do Super Bowl para casa.</p>
+ const S=shuf([...Array(32).keys()]),cs=i=>({c1:TIMES[i][5],c2:TIMES[i][6]});app().innerHTML=`<div class="ini">${botaoMus()}${cena(cs(S[2]),cs(S[1]))}<div class="cp">${S.slice(0,5).map((i,k)=>`<div style="width:min(${[96,140,210,140,96][k]}px,${[14,19,27,19,14][k]}vw)">${grande({i,ab:TIMES[i][0],c1:TIMES[i][5],c2:TIMES[i][6]},[96,140,210,140,96][k],k>2?1:0)}<span class="nt">${esc(TIMES[i][2])}</span></div>`).join('')}</div><h1><img src="img/logo.svg" alt="Quarta Descida"></h1><p>Assuma um dos 32 times da NFL, monte o elenco, chame as jogadas e leve o troféu do Super Bowl para casa.</p>
  <div class="li" style="justify-content:center">${u?`<button class="b go big cont" data-a="carregar" data-x="${u[0]}">Continuar com ${TIMES[u[1].t][2]}, ${u[1].ano} ${selo_dif(u[1].d)}</button>`:''}${b('novo','Nova carreira','',u?'big':'go big')}${b('desafios','Desafios','','big')}${b('saves','Jogos salvos','fora','big')}${b('personaliza','Times e logos','','big')}${podeSinc()?b('sinc',sincOn()?'Sincronização':'Continuar de outro aparelho','','big'):''}</div>${sincOn()?`<p class="sm snest">${estSN()}</p>`:''}
  <p class="sm">Jogo independente, sem vínculo com a NFL. As notas dos jogadores são estimativas do jogo.</p></div>`}
 async function novo(){const L=await lista(),fr=N.lista==='reais'?forcasReais():TIMES.map(x=>x[11]);if(!$('#nn'))for(let i=1;i<=6;i++)if(!L[i]){N.slot=i;break}
@@ -102,7 +102,7 @@ async function roda(p){while(P===p&&!p.m.over){
   while(P===p&&(p.pausa||$('#dlg').open)&&!p.ate)await dorme(120);if(P!==p)return;
   if(p.ate){const q=p.m.q;let n=0;while(!p.m.over&&n++<700){const e=p.m.passo();if(p.ate==='quarto'&&(p.m.q!==q||(e&&e.meio)))break}p.ate=null;if(p.m.q===3&&q===2)p.gr=p.gmax;const u=p.m.log[p.m.log.length-1];if(u)mostra(u);p.campo.posa(p.m);pPlacar();pCtl();pAba();if(!p.m.over)pAcao();continue}
   const d=await decide();if(P!==p)return;if(p.ate)continue;const ev=p.m.passo(typeof d==='string'?lerDec(d):{});pAcao();if(!ev)continue;
-  mostra(ev);const ms=calmo()?120:2300/+p.vel;if(ev.tp==='jogada'){tocaLance(ev,ms,quemLucra(ev,p.m),p.e);await p.campo.anima(ev,p.m,ms);if(calmo())await dorme(900/+p.vel)}else await dorme(ms*.5);
+  mostra(ev);const ms=semCampo()?120:2300/+p.vel;if(ev.tp==='jogada'){tocaLance(ev,ms,quemLucra(ev,p.m),p.e);await p.campo.anima(ev,p.m,ms);if(semCampo())await dorme(900/+p.vel)}else await dorme(ms*.5);
   if(P!==p)return;nivelAmbiente(tensao(p.m));p.campo.posa(p.m);pPlacar();pCtl();pAba();await dorme(p.modo==='tudo'?160:Math.min(420,900/+p.vel));
   if(ev.meio&&!p.ate){p.gr=p.gmax;await intervalo(p)}else await evJogo(p)}
  if(P===p)acabou(p)}
@@ -159,6 +159,6 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.n&&t.type!==
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(G&&!P&&VIEWS[v]&&v!==U.v){U.v=v;render(1)}});
 addEventListener('error',e=>{if(/ResizeObserver/.test(e.message))return;console.error(e.error||e.message);aviso('Algo deu errado nesta ação. O último salvamento continua guardado.')});
 // ---- partida inicial ----
-acoesNuvem();acoesAtualiza();acoesUni();acoesTutorial();acoesEventos();acoesPat();acoesCalendario();acoesTreino();acoesSala();acoesSinc();acoesSom();acoesLances();acoesPers();acoesContratos();acoesReservas();acoesEstrelas();acoesMenu();acoesAux();acoesCoord();acoesResumo();acoesRitmo();acoesDes();
+acoesNuvem();acoesAtualiza();acoesUni();acoesTutorial();acoesEventos();acoesPat();acoesCalendario();acoesTreino();acoesSala();acoesSinc();acoesSom();acoesLances();acoesPers();acoesContratos();acoesReservas();acoesEstrelas();acoesMenu();acoesAux();acoesCoord();acoesResumo();acoesRitmo();acoesDes();acoesMusica();
 async function start(d){d=d||{};if(await trocaVersao())return;await carregaNuvem();await comecaSinc();if(d.N)Object.assign(N,d.N);if(d.slot&&await carrega(d.slot)){if(VIEWS[d.v])U.v=d.v;await abriuCarreira()}else if(d.novo)await novo();else await menu();if(sincOn())sincroniza()}
 {const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({slot:G?slotAtual:0,v:U.v,N,novo:!G&&!!$('#nn')}));if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data)}

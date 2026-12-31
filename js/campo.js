@@ -27,9 +27,9 @@ class Campo{
   c.globalAlpha=1;c.strokeStyle='#ffd21f';c.lineWidth=Math.max(2,k*.35);for(const x of[0,120]){c.beginPath();c.moveTo(X(x),Y(23.5));c.lineTo(X(x),Y(29.8));c.stroke()}
  }
  // desenha sem parar quando o tempo tem movimento, mesmo entre as jogadas
- vivo(){cancelAnimationFrame(this.lp);if(calmo()||!['chuva','tempestade','neve','nevasca','vento','nevoa','calor','nublado'].includes(this.cl.k))return;const f=()=>{if(this.morto)return;this.lp=requestAnimationFrame(f);if(performance.now()-(this.ult||0)>45)this.pinta()};f()}
+ vivo(){cancelAnimationFrame(this.lp);if(semCampo()||!['chuva','tempestade','neve','nevasca','vento','nevoa','calor','nublado'].includes(this.cl.k))return;const f=()=>{if(this.morto)return;this.lp=requestAnimationFrame(f);if(performance.now()-(this.ult||0)>45)this.pinta()};f()}
  // marcas do tempo no gramado, embaixo dos jogadores
- chao(){const W=this.W,H=this.H,c=this.c,n=this.cl,w=this.v,X=v=>this.x(v),Y=v=>this.y(v),q=calmo()?0:performance.now()/1000,G_=this.neve;
+ chao(){const W=this.W,H=this.H,c=this.c,n=this.cl,w=this.v,X=v=>this.x(v),Y=v=>this.y(v),q=semCampo()?0:performance.now()/1000,G_=this.neve;
   if(n.chuva){c.fillStyle='rgba(8,24,34,.26)';c.fillRect(X(-1.5),Y(-1.7),this.k*123,w*56.7);for(let i=0;i<13;i++){const x=X(6+G_[i][0]*108),y=Y(4+G_[i][1]*45),r=w*(1.6+G_[i][2]*2.2);c.fillStyle='rgba(150,190,215,.3)';c.beginPath();c.ellipse(x,y,r*1.9,r*.8,0,0,7);c.fill();c.strokeStyle='rgba(225,240,250,.5)';c.lineWidth=1;const z=(q*1.3+G_[i][0]*5)%1;c.globalAlpha=1-z;c.beginPath();c.ellipse(x+r*.4,y,r*1.2*z,r*.5*z,0,0,7);c.stroke();c.globalAlpha=1}}
   if(n.neve){for(let i=0;i<26;i++){const g=G_[i];c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(X(2+g[0]*116),Y(g[1]*53),w*(2.500+g[2]*3.500),w*(.8+g[2]*1.200),0,0,7);c.fill()}c.fillStyle='rgba(255,255,255,.8)';for(let x=-1;x<121;x+=4){const h=w*(1+((x*7+13)%5)*.3);c.beginPath();c.ellipse(X(x+2),Y(53.800),this.k*2.600,h,0,0,7);c.ellipse(X(x+2),Y(-.5),this.k*2.600,h*.8,0,0,7);c.fill()}}
   if(n.k==='frio'){c.fillStyle='rgba(205,232,245,.16)';c.fillRect(X(0),Y(0),this.k*120,w*53.3)}
@@ -40,9 +40,9 @@ class Campo{
   if(n.k==='frio'){const g=c.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.6);g.addColorStop(0,'rgba(190,225,245,0)');g.addColorStop(1,'rgba(190,225,245,.3)');c.fillStyle=g;c.fillRect(0,0,W,H)}
   if(n.k==='tempestade'){c.fillStyle='rgba(10,18,34,.26)';c.fillRect(0,0,W,H)}if(n.nevoa){c.fillStyle='rgba(222,229,231,.36)';c.fillRect(0,0,W,H)}}
  // o que cai ou passa por cima de tudo
- ceu(){const c=this.c,n=this.cl,W=this.W,H=this.H,q=calmo()?0:performance.now()/1000,G_=this.neve,forte=n.k==='tempestade'||n.k==='nevasca';
+ ceu(){const c=this.c,n=this.cl,W=this.W,H=this.H,q=semCampo()?0:performance.now()/1000,G_=this.neve,forte=n.k==='tempestade'||n.k==='nevasca';
   if(n.chuva){c.strokeStyle='rgba(205,225,250,.5)';c.lineWidth=1.1;c.beginPath();const v=forte?8:3;for(let i=0;i<(forte?150:95);i++){const f=G_[i%G_.length],y=((f[1]+i*.137+q*(1.2+f[2]*.8))%1)*(H+24)-12,x=((f[0]+i*.071-q*(forte?.16:.03))%1+1)%1*W,l=9+f[2]*7;c.moveTo(x,y);c.lineTo(x-v,y+l)}c.stroke()}
-  if(n.k==='tempestade'&&!calmo()){const z=q%7.3;if(z<.09||(z>.19&&z<.24)){c.fillStyle='rgba(235,240,255,.26)';c.fillRect(0,0,W,H)}}
+  if(n.k==='tempestade'&&!semCampo()){const z=q%7.3;if(z<.09||(z>.19&&z<.24)){c.fillStyle='rgba(235,240,255,.26)';c.fillRect(0,0,W,H)}}
   if(n.neve){c.fillStyle='#fff';for(let i=0;i<(forte?170:100);i++){const f=G_[i%G_.length],y=((f[1]+i*.113+q*(.05+f[2]*.06)*(forte?2.200:1))%1)*H,x=((f[0]+i*.059+q*(forte?.13:.012)+Math.sin(q*1.300+i)*.006)%1)*W;c.globalAlpha=.6+f[2]*.25;c.beginPath();c.arc(x,y,.9+f[2]*1.500,0,7);c.fill()}c.globalAlpha=1}
   if(n.vento&&!n.neve){for(let i=0;i<20;i++){const f=G_[i],x=((f[0]+q*(.17+f[2]*.1))%1.1-.05)*W,y=(f[1]+Math.sin(q*2+i)*.03)*H;c.save();c.translate(x,y);c.rotate(q*3+i);c.fillStyle=['#c98b2b','#b5552b','#efe9da'][i%3];c.fillRect(-3,-1.500,6,3);c.restore()}c.strokeStyle='rgba(255,255,255,.2)';c.lineWidth=1.4;for(let i=0;i<7;i++){const f=G_[i+20],x=((f[0]+q*.5)%1.3-.2)*W,y=f[1]*H;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+35,y-5,x+75,y);c.stroke()}}
   if(n.nevoa){for(let i=0;i<9;i++){const f=G_[i],x=((f[0]+q*.012*(i%2?1:-1)+1)%1.3-.15)*W,y=f[1]*H,r=W*(.13+f[2]*.08),g=c.createRadialGradient(x,y,r*.1,x,y,r);g.addColorStop(0,'rgba(226,232,234,.2)');g.addColorStop(1,'rgba(226,232,234,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}}}
