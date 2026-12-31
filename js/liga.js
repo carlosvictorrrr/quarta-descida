@@ -145,7 +145,7 @@ function clima(t,s){if(t.dome)return{k:'coberto',n:'Estádio coberto',g:21};cons
  if(g>=30)return{k:'calor',n:'Calor forte',calor:1,g};if(r>.68)return{k:'nublado',n:'Nublado',g};if(g<=3)return{k:'frio',n:'Frio intenso',g};return{k:'limpo',n:'Tempo aberto',g}}
 // ---- temporada ----
 function abreTemporada(){for(const p of elenco(G.eu)){p.mor=Math.round(66+(p.mor-66)*.55);delete p.prom}const rk=G.ultRank||G.ord0;
- G.jogos=calendario(G.ano,rk).map((j,i)=>({...j,id:i,cl:clima(T(j.h),j.s)}));G.sem=1;G.ds=0;G.fase='reg';if(typeof marcaTemporada==='function')marcaTemporada();
+ G.jogos=calendario(G.ano,rk).map((j,i)=>({...j,id:i,cl:clima(T(j.h),j.s)}));G.sem=1;G.ds=0;G.fase='reg';G.rep0={a:G.ano,t:G.eu,v:Math.round(G.tec.rep)};if(typeof marcaTemporada==='function')marcaTemporada();
  for(const t of G.ts){t.v=t.d=t.e=0;t.ms=null;t.fin={};t.pf=0;t.seed=0;if(!t.fc)t.fc=forcaT(t.i).tot}
  for(const p of Object.values(G.ps)){p.s={};p.inj=0;p.en=100}
  if(!G.dc||G.dc.ano!==G.ano+1)geraDraft();
@@ -251,7 +251,7 @@ function fimTemporada(){const f=G.jogos.find(j=>j.s===22),c=venc(f),v=c===f.h?f.
  msg('Diretoria',ok?'Meta cumprida':'Meta não cumprida',ok?`A meta era ${G.meta.n.toLowerCase()} e o time chegou lá.`:`A meta era ${G.meta.n.toLowerCase()}. A diretoria esperava mais.`);
  for(const p of Object.values(G.ps)){if(p.s.j){p.c=p.c||{};for(const c of['py','pt','ry','rt','rc','cy','ct','sk','in','fm','dt'])if(p.s[c])p.c[c]=(p.c[c]||0)+p.s[c];p.h.unshift({ano:G.ano,t:p.t,j:p.s.j,x:resumoS(p),nt:Math.round(mediaN(p)*10)/10,o:p.o});if(p.h.length>16)p.h.pop()}}
  if(typeof marcasTec==='function'&&G.mel)marcasTec();
- pagaPatFim(ok,c===G.eu);
+ pagaPatFim(ok,c===G.eu);if(typeof fechaResumo==='function')try{fechaResumo()}catch(e){console.warn('Resumo:',e.message)}
  // ordem do draft
  const S=resumo(),fase=i=>{const g=G.jogos.filter(j=>j.s>18&&j.d&&(j.h===i||j.a===i));if(!g.length)return T(i).seed?1:0;return i===c?9:Math.max(...g.map(j=>j.s))};
  G.ordD=[...G.ts].sort((a,b)=>fase(a.i)-fase(b.i)||S[a.i].p-S[b.i].p||S[a.i].pp-S[a.i].pc-(S[b.i].pp-S[b.i].pc)).map(t=>t.i);

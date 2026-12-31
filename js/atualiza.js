@@ -104,7 +104,7 @@ function avisaVersao() { if (!versaoNova || $('#nova') || P) return; const d = d
 
 // ---- quando conferir ----
 let _conf = 0;
-async function abriuCarreira() { garanteRiv(); garanteCoord(); if (!G.psem) G.psem = 1 + Math.floor(Math.random() * 1e9); if (G.op.ev === undefined) G.op.ev = true; if (G.op.cal === undefined) G.op.cal = true; if (G.jogos.some(j => j.dt === undefined)) marcaTemporada(); renovaPat(); const m = await atualizaSave(); render(1); if (!G.lista) perguntaReais(); else if (G.tut && !G.tut.ini) tutCarreira(); return m; }
+async function abriuCarreira() { garanteRiv(); garanteCoord(); garanteResumo(); if (!G.psem) G.psem = 1 + Math.floor(Math.random() * 1e9); if (G.op.ev === undefined) G.op.ev = true; if (G.op.cal === undefined) G.op.cal = true; if (G.jogos.some(j => j.dt === undefined)) marcaTemporada(); renovaPat(); const m = await atualizaSave(); render(1); if (!G.lista) perguntaReais(); else if (G.tut && !G.tut.ini) tutCarreira(); return m; }
 // procura novidades com a página aberta: ao voltar para a aba e ao terminar uma partida
 async function procura(agora) {
   if (!agora && Date.now() - _conf < 60000) return; _conf = Date.now(); if (versaoNova || await temVersaoNova()) avisaVersao(); if (await baixaNuvem()) aplicaNuvem();

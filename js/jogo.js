@@ -28,10 +28,10 @@ async function cria(){if(N.modoC==='ini'&&N.t!=null&&!piores3().includes(N.t))N.
  slotAtual=+N.slot;criaMundo({time:N.t,rep:N.modoC==='ini'?45:+N.rep,tec:N.n.trim()||(N.gen==='f'?'Técnica':'Técnico'),gen:N.gen,modoC:N.modoC,op:{dif:+N.dif,dem:regra('dem'),les:regra('les'),semTeto:regra('semTeto'),ev:regra('ev'),cal:N.cal},base,draft:regra('draft')});G.cid=novoCid();garanteCoord(1);G.lista=N.lista;if(N.lista==='reais')G.bl=listaBase();G.bt=timesAgora();G.bv=versaoBase();G.bem=NUV.em||0;U.v='painel';U.sub={};U.sel=null;U.trT=null;U.trD=[];U.trR=[];G.tut=N.tut?{ini:0,jogo:0,d:[]}:{ini:1,jogo:1,d:'off'};render(1);await salva();if(N.tut)tutCarreira()}
 // ---- desenho ----
 function render(topo){if(!G||P)return;const y=scrollY,f=document.activeElement,fk=f&&f!==document.body&&!f.closest('dialog')?{a:f.dataset.a,x:f.dataset.x,id:f.id}:null,nv=$('.nav .in'),nx=nv?nv.scrollLeft:0;
- app().innerHTML=moldura(G.demitido?`<section class="p"><h2>Você está sem time</h2><p>${esc(G.demitido.m)} Escolha um dos convites para continuar a carreira.</p></section>${convites()}`:(VIEWS[U.v]||vPainel)());
+ app().innerHTML=moldura(G.demitido&&U.v!=='resumo'?`<section class="p"><h2>Você está sem time</h2><p>${esc(G.demitido.m)} Escolha um dos convites para continuar a carreira.</p>${G.res&&G.res.length?`<div class="li" style="margin-top:10px">${b('resumo','Resumo da última temporada')}</div>`:''}</section>${convites()}`:(VIEWS[U.v]||vPainel)());
  const n2=$('.nav .in');if(n2){n2.scrollLeft=nx;const c=n2.querySelector('[aria-current]');if(c&&(c.offsetLeft<n2.scrollLeft||c.offsetLeft+c.offsetWidth>n2.scrollLeft+n2.clientWidth))n2.scrollLeft=c.offsetLeft-20}
  document.querySelectorAll('.seg').forEach(g=>{const c=g.querySelector('[aria-pressed=true]');if(c&&g.scrollWidth>g.clientWidth)g.scrollLeft=c.offsetLeft-g.offsetLeft-30});
- scrollTo(0,topo?0:y);if(fk){const e=fk.id?document.getElementById(fk.id):fk.a&&[...document.querySelectorAll(`[data-a="${fk.a}"]`)].find(e=>e.dataset.x===fk.x);if(e)e.focus({preventScroll:true})}ligaDraft();ligaDias()}
+ scrollTo(0,topo?0:y);if(fk){const e=fk.id?document.getElementById(fk.id):fk.a&&[...document.querySelectorAll(`[data-a="${fk.a}"]`)].find(e=>e.dataset.x===fk.x);if(e)e.focus({preventScroll:true})}ligaDraft();ligaDias();if(U.v==='resumo')mostraImagem()}
 const muda=()=>{autosave();render()};
 function vai(v){U.v=v;U.sel=null;if(location.hash.slice(1)!==v)try{history.replaceState(null,'','#'+v)}catch(e){}render(1)}
 // ---- arquivo ----
@@ -159,6 +159,6 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.n&&t.type!==
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(G&&!P&&VIEWS[v]&&v!==U.v){U.v=v;render(1)}});
 addEventListener('error',e=>{if(/ResizeObserver/.test(e.message))return;console.error(e.error||e.message);aviso('Algo deu errado nesta ação. O último salvamento continua guardado.')});
 // ---- partida inicial ----
-acoesNuvem();acoesAtualiza();acoesUni();acoesTutorial();acoesEventos();acoesPat();acoesCalendario();acoesTreino();acoesSala();acoesSinc();acoesSom();acoesLances();acoesPers();acoesContratos();acoesReservas();acoesEstrelas();acoesMenu();acoesAux();acoesCoord();
+acoesNuvem();acoesAtualiza();acoesUni();acoesTutorial();acoesEventos();acoesPat();acoesCalendario();acoesTreino();acoesSala();acoesSinc();acoesSom();acoesLances();acoesPers();acoesContratos();acoesReservas();acoesEstrelas();acoesMenu();acoesAux();acoesCoord();acoesResumo();
 async function start(d){d=d||{};if(await trocaVersao())return;await carregaNuvem();await comecaSinc();if(d.N)Object.assign(N,d.N);if(d.slot&&await carrega(d.slot)){if(VIEWS[d.v])U.v=d.v;await abriuCarreira()}else if(d.novo)await novo();else await menu();if(sincOn())sincroniza()}
 {const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({slot:G?slotAtual:0,v:U.v,N,novo:!G&&!!$('#nn')}));if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data)}

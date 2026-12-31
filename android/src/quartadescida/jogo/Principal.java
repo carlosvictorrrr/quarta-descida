@@ -8,6 +8,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.Toast;
@@ -70,6 +71,21 @@ public class Principal extends Activity {
             runOnUiThread(new Runnable() { public void run() {
                 try { paraSalvar = texto.getBytes("UTF-8"); startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(tipo).putExtra(Intent.EXTRA_TITLE, nome), SALVAR); }
                 catch (ActivityNotFoundException e) { avisa("Este celular não tem um aplicativo de arquivos."); } catch (UnsupportedEncodingException e) { avisa("O arquivo não foi salvo."); }
+            } });
+        }
+        /** Imagem em base64: manda = true abre a folha de compartilhar, false pergunta onde guardar. */
+        @JavascriptInterface public void imagem(final String nome, final String b64, final boolean manda) {
+            final String n = nome.replaceAll("[^A-Za-z0-9._-]", "").replaceAll("^\\.+", ""); if (n.isEmpty()) return;
+            final byte[] d; try { d = Base64.decode(b64, Base64.DEFAULT); } catch (IllegalArgumentException e) { return; }
+            if (d.length == 0) return;
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    if (!manda) { paraSalvar = d; startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/png").putExtra(Intent.EXTRA_TITLE, n), SALVAR); return; }
+                    File p = Envio.pasta(Principal.this), v[] = p.listFiles(); if (v != null) for (File f : v) f.delete(); p.mkdirs();
+                    OutputStream o = new FileOutputStream(new File(p, n)); try { o.write(d); } finally { o.close(); }
+                    Uri u = Uri.parse("content://" + Envio.DONO + "/" + n); Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); i.setClipData(ClipData.newRawUri("", u));
+                    startActivity(Intent.createChooser(i, "Compartilhar a temporada"));
+                } catch (ActivityNotFoundException e) { avisa("Nenhum aplicativo encontrado para isso."); } catch (IOException e) { avisa("A imagem não foi criada."); }
             } });
         }
     }
