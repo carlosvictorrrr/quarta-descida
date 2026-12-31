@@ -1,5 +1,9 @@
 // Quem comanda o time: aparência, nível na profissão e as três propostas do início de carreira.
-const MODOS_C = [['fav', 'Time favorito', 'Comande qualquer uma das 32 franquias desde o primeiro dia.'], ['ini', 'Início de carreira', 'Você recebe três propostas, dos três piores times da liga. Faça um deles crescer e atraia franquias maiores.']];
+const MODOS_C = [['fav', 'Time favorito', 'Comande qualquer uma das 32 franquias desde o primeiro dia.'], ['ini', 'Início de carreira', 'Comece uma carreira realista como treinador iniciante', 'Comece uma carreira realista como treinadora iniciante']];
+const FRASE_INI = 'Você recebe três propostas, dos três piores times da liga. Faça um deles crescer e atraia franquias maiores.';
+// no início de carreira estas regras valem sempre e não aparecem na tela
+const REGRAS_INI = { draft: true, dem: true, les: true, semTeto: false };
+const regra = k => N.modoC === 'ini' ? REGRAS_INI[k] : N[k];
 function treinador(gen, c1, c2, w = 90) {
   const a = cor(c1), z = distCor(c2, c1) > 70 ? cor(c2) : sobre(a), O = 'stroke="#15150f" stroke-width="2.4" stroke-linejoin="round"', f = gen === 'f', pele = '#b9835a', cab = '#33231a';
   return `<svg class="tr" width="${w}" height="${w}" viewBox="0 0 110 110" aria-hidden="true">${f ? `<path d="M30 44c-3 20-6 36-1 46 9 5 14 3 17-2V46zM80 44c3 20 6 36 1 46-9 5-14 3-17-2V46z" fill="${cab}" ${O}/>` : ''}
@@ -28,7 +32,7 @@ function piores3() {
   return f.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v || a.i - b.i).slice(0, 3).map(x => x.i);
 }
 function vPropostas(fr) {
-  const L = N.lista === 'reais' ? lerBase(listaBase()).out : []; return `<section class="p"><h2>Suas três propostas</h2><p class="mu">São os três times mais fracos da liga. Quem começa a carreira não escolhe muito.</p><div class="prs">${piores3().map((i, k) => {
-    const x = TIMES[i], e = L.filter(p => p.t === i).sort((a, b) => b.o - a.o), ped = PK.filter(p => POS[p].u !== 'E').map(p => { const q = e.filter(z => z.pos === p).slice(0, POS[p].st); return { p, m: q.reduce((s, z) => s + z.o, 0) / (q.length || 1) }; }).sort((a, b) => a.m - b.m)[0], esc1 = N.draft && N.lista === 'reais' ? DRAFT_REAL.split('\n').findIndex(l => l.split(';')[1] === siglaDe(i)) + 1 : 0;
-    return `<button class="tm pr" data-a="ntime" data-x="${i}" aria-pressed="${N.t === i}">${grande({ i, ab: x[0], c1: x[5], c2: x[6] }, 96)}<b>${esc(x[1])} ${esc(x[2])}</b><small>${32 - k}º de 32, força ${fr[i]}</small><span class="prx">${e[0] ? `<span>Destaque: ${esc(e[0].n)}, ${e[0].pos} ${e[0].o}</span><span>Ponto fraco: ${POS[ped.p].n.toLowerCase()}</span>` : ''}${esc1 ? `<span>Primeira escolha no draft: nº ${esc1}</span>` : ''}<span>Pedido da diretoria: vencer 5 jogos no primeiro ano</span></span></button>`; }).join('')}</div></section>`;
+  const L = N.lista === 'reais' ? lerBase(listaBase()).out : []; return `<section class="p"><h2>Suas três propostas</h2><p class="mu">Os três times mais fracos da liga. A diretoria de todos pede 5 vitórias no primeiro ano.</p><div class="prs">${piores3().map((i, k) => {
+    const x = TIMES[i], e = L.filter(p => p.t === i).sort((a, b) => b.o - a.o), ped = PK.filter(p => POS[p].u !== 'E').map(p => { const q = e.filter(z => z.pos === p).slice(0, POS[p].st); return { p, m: q.reduce((s, z) => s + z.o, 0) / (q.length || 1) }; }).sort((a, b) => a.m - b.m)[0], esc1 = N.lista === 'reais' ? DRAFT_REAL.split('\n').findIndex(l => l.split(';')[1] === siglaDe(i)) + 1 : 0;
+    return `<button class="tm pr" data-a="ntime" data-x="${i}" aria-pressed="${N.t === i}">${grande({ i, ab: x[0], c1: x[5], c2: x[6] }, 58)}<span class="pn"><b>${esc(x[1])} ${esc(x[2])}</b><small>${32 - k}º de 32, força ${fr[i]}</small></span><span class="prx">${e[0] ? `<span>Destaque: ${esc(e[0].n)}, ${e[0].pos} ${e[0].o}</span><span>Ponto fraco: ${POS[ped.p].n.toLowerCase()}</span>` : ''}${esc1 ? `<span>Primeira escolha no draft: nº ${esc1}</span>` : ''}</span></button>`; }).join('')}</div></section>`;
 }
