@@ -152,7 +152,7 @@ function abreTemporada(){for(const p of elenco(G.eu)){p.mor=Math.round(66+(p.mor
  G.ofPat=ofertasPat();G.patr=null;defineMeta();
  noticia(`Começa a temporada ${G.ano}`,`Trinta e dois times, 18 semanas e uma vaga no Super Bowl. ${nomeT(T([...G.ts].sort((a,b)=>forcaT(a.i).rk-forcaT(b.i).rk)[0].i))} aparece como time mais forte no papel.`,'liga');
  msg('Diretoria',`Meta da temporada: ${G.meta.n}`,`A diretoria do ${meu().no} espera: ${G.meta.n.toLowerCase()}. Ficar longe disso coloca o seu cargo em risco.`);
- msg('Marketing','Escolha o patrocinador',`Há seis marcas na mesa, cada uma com um tipo de contrato. Sem escolha, o clube joga sem essa receita.`,'patrocinio');if(typeof abreReservas==='function')abreReservas()}
+ msg('Marketing','Escolha o patrocinador',`Há seis marcas na mesa, cada uma com um tipo de contrato. Sem escolha, o clube joga sem essa receita.`,'patrocinio');if(typeof abreReservas==='function')abreReservas();if(typeof esfriaRiv==='function'){G.rv=G.rv||{};esfriaRiv()}}
 function defineMeta(){const r=forcaT(G.eu).rk;let k=r<=4?4:r<=9?3:r<=16?2:r<=24?1:0;
  // no início de carreira a cobrança cresce por etapas, conforme os anos no time
  if(G.modoC==='ini'){let a=0;for(const h of G.tec.h){if(h.t!==G.eu)break;a++}k=Math.max(Math.min(k+1,a,4),Math.min(k,2))}
@@ -169,7 +169,7 @@ const desemp=(a,b)=>b.p-a.p||((b.h2h[a.i]||0)-(a.h2h[b.i]||0))/2||b.dp-a.dp||b.c
 const desConf=(a,b)=>b.p-a.p||((b.h2h[a.i]||0)-(a.h2h[b.i]||0))/2||b.cp-a.cp||(b.pp-b.pc)-(a.pp-a.pc)||a.i-b.i;
 function tabela(){const S=resumo(),o={};for(const c of CONFS){o[c]={};const lid=[];for(const d of DIVS){o[c][d]=S.filter(x=>x.t.conf===c&&x.t.div===d).sort(desemp);lid.push(o[c][d][0])}
   lid.sort(desConf);const rest=S.filter(x=>x.t.conf===c&&!lid.includes(x)).sort(desConf);o[c].seeds=[...lid,...rest]}return o}
-function simula(j,aoVivo){const p=new Partida(lado(j.h),lado(j.a),{...j.cl,mata:j.s>18,neutro:j.s===22,semLesao:!G.op.les});if(G.jb&&(j.h===G.eu||j.a===G.eu))G.jb.forEach(x=>p.ex.push({i:j.h===G.eu?0:1,...x}));return aoVivo?p:p.tudo()}
+function simula(j,aoVivo){const p=new Partida(lado(j.h),lado(j.a),{...j.cl,mata:j.s>18,neutro:j.s===22,semLesao:!G.op.les});if(typeof apertaRiv==='function')apertaRiv(j,p);if(G.jb&&(j.h===G.eu||j.a===G.eu))G.jb.forEach(x=>p.ex.push({i:j.h===G.eu?0:1,...x}));return aoVivo?p:p.tudo()}
 function grava(j,m){if((j.h===G.eu||j.a===G.eu)&&typeof guardaLances==='function'){try{const x=guardaLances(m);if(x)j.mm=x}catch(e){console.warn('Melhores momentos:',e.message)}}j.d=1;j.hs=m.sc[0];j.as=m.sc[1];j.ot=m.ot;j.pq=m.pq;j.st=m.st;j.pts=m.pts.map(x=>({i:x.i,n:x.n,txt:x.txt,q:x.q,clk:x.clk,sc:x.sc}));
  const H=T(j.h),A=T(j.a),w=venc(j),reg=j.s<=18;if(reg){if(w<0){H.e++;A.e++}else{T(w).v++;T(w===j.h?j.a:j.h).d++}}
  const L=[];for(const id in m.ps){const p=Pj(id),s=m.ps[id];if(!p)continue;const i=s.t===j.h?0:1;delete s.t;const nt=notaJogo(p,s,w===p.t);s.nt=nt;if(reg){for(const k in s)if(k!=='nt'){if(k==='fl')p.s.fl=Math.max(p.s.fl||0,s.fl);else p.s[k]=(p.s[k]||0)+s[k]}}
@@ -187,7 +187,7 @@ function grava(j,m){if((j.h===G.eu||j.a===G.eu)&&typeof guardaLances==='function
 const ingJusto=t=>90+t.mk*6+(t.obra.est-1)*5+(t.v+t.d>=3?(pct(t)-.5)*30:0),satIng=t=>cl(Math.round(72-(t.ing/ingJusto(t)-1)*110),0,100),efIng=t=>Math.round(cl((satIng(t)-72)*.05,-3,1.4)*10)/10;
 const NIV_ING=[[80,'Encantada','A torcida acha barato'],[60,'Satisfeita','O preço parece justo'],[42,'Dividida','Parte da torcida acha caro'],[24,'Irritada','A maioria acha caro demais'],[0,'Revoltada','A torcida ameaça boicotar os jogos']],nivIng=s=>NIV_ING.findIndex(x=>s>=x[0]);
 const prevPub=t=>capac(t)*cl(.52+t.tor*.0042+(pct(t)-.5)*.16-(t.ing-(90+t.mk*6))*.0042,.3,1);
-function publico(j){const t=T(j.h),cap=capac(t);const q=cl(.52+t.tor*.0042+(T(j.a).rep-70)*.004+(pct(t)-.5)*.16-(t.ing-(90+t.mk*6))*.0042,.3,1);j.pub=Math.round(cap*Math.min(1,q+(j.esp?.05:0)));
+function publico(j){const t=T(j.h),cap=capac(t);const q=cl(.52+t.tor*.0042+(T(j.a).rep-70)*.004+(pct(t)-.5)*.16-(t.ing-(90+t.mk*6))*.0042,.3,1);j.pub=Math.round(cap*Math.min(1,q+(j.esp?.05:0)+(typeof pubRiv==='function'?pubRiv(j):0)));
  if(j.s===22)return;const r=j.pub*t.ing/1e6*(j.s>18?1.6:1);lanca(t,'Bilheteria',r);
  if(j.h===G.eu){t.tor=cl(t.tor+efIng(t),0,100);if(satIng(t)<24&&G.ingAv!==G.ano){G.ingAv=G.ano;msg('Torcida','Protesto contra o preço',`Faixas no ${t.est} reclamaram do ingresso a US$ ${t.ing}. Enquanto o preço ficar assim, a torcida perde a paciência a cada jogo em casa.`,'ingresso')}}}
 const capac=t=>t.cap+(t.obra.est-1)*2200;
@@ -207,7 +207,7 @@ function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoS
   const dl=w<0?0:win?(1-pv)*13+1.5:-pv*12-1;t.dir=cl(t.dir+dl*(s>18?1.4:.8),0,100);t.tor=cl(t.tor+dl*1.1,0,100);k.rep=cl(k.rep+(win?.35+(1-pv)*.7:-pv*.55),1,99);if(s>18)k.po=(k.po||0)+(win?1:0);
   if(win&&s>18)k.rep=cl(k.rep+1.5,1,99);
   const adv=T(mj.h===G.eu?mj.a:mj.h);const my=mj.h===G.eu?mj.hs:mj.as,ot=mj.h===G.eu?mj.as:mj.hs;
-  noticia(win?`${t.no} vence ${adv.no} por ${my} a ${ot}`:w<0?`${t.no} e ${adv.no} empatam em ${my}`:`${adv.no} bate ${t.no} por ${ot} a ${my}`,`${mj.mvp?mj.mvp.n+' foi o melhor em campo, com nota '+String(mj.mvp.nt).replace('.',',')+'. ':''}${j2txt(mj)}`,'clube',mj.id);conquistas(mj,win,my,ot)}
+  noticia(win?`${t.no} vence ${adv.no} por ${my} a ${ot}`:w<0?`${t.no} e ${adv.no} empatam em ${my}`:`${adv.no} bate ${t.no} por ${ot} a ${my}`,`${mj.mvp?mj.mvp.n+' foi o melhor em campo, com nota '+String(mj.mvp.nt).replace('.',',')+'. ':''}${j2txt(mj)}`,'clube',mj.id);conquistas(mj,win,my,ot);if(typeof resultadoRiv==='function')resultadoRiv(mj)}
  const des=js.filter(j=>j!==mj&&j.d);const zeb=des.map(j=>({j,p:venc(j)===j.h?chanceV(j):1-chanceV(j)})).sort((a,b)=>a.p-b.p)[0];if(zeb&&zeb.p<.33&&venc(zeb.j)>=0){const j=zeb.j,w=venc(j);noticia(`Zebra: ${T(w).no} derruba ${T(w===j.h?j.a:j.h).no}`,`Placar final: ${T(j.a).ab} ${j.as}, ${T(j.h).ab} ${j.hs}.`,'liga',j.id)}
  recordes(js);if(typeof marcasSemana==='function')marcasSemana();
  // moral

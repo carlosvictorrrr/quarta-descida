@@ -205,3 +205,5 @@ select{appearance:none;cursor:pointer;font-weight:600;padding-right:36px!importa
 @media(max-width:560px){.fper{grid-template-columns:auto minmax(0,1fr)}.fper>.b{grid-column:1/-1;justify-self:start}}
 /* contratos */
 .ptag{border-left:6px solid var(--flag)}.proj+.proj{margin-top:10px}.pb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin-top:4px}.pb i{display:block;height:100%}.pq{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 5px 0 0;vertical-align:-1px}.pq:not(:first-child){margin-left:10px}
+/* rivalidades */
+.chamas{display:inline-flex;vertical-align:-3px}.frv{background:#8f1d12;color:#fff;display:inline-flex;align-items:center;gap:4px}.hh{opacity:.95}.rvt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}.rvt h3{margin:0 0 3px}.rvr{text-align:right;display:grid}.rvr b{font:800 30px/1 var(--disp)}.rvj{font:700 15px/1 var(--disp);padding:4px 7px 3px;border-radius:4px;background:var(--sheet2)}.rvj.v{background:#1c7a3e;color:#fff}.rvj.d{background:#b32a1f;color:#fff}
