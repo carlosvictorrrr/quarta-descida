@@ -40,7 +40,7 @@ const pasta = process.argv[2] || '.';
     }
   }
   await p.click('.nav [data-x=elenco]');
-  await p.click('td .lk');
+  await p.evaluate(() => AC.sub('elenco|jog')); await p.click('td .lk');
   await espera(100);
   await foto('d-jog');
   await p.click('.x');

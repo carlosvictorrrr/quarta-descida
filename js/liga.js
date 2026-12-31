@@ -26,7 +26,7 @@ function ordAuto(t,poupa){const d={};const es=elenco(t.i);for(const pos of PK)d[
 function acertaDep(t){if(!t.dep)return ordAuto(t);const es=elenco(t.i);for(const pos of PK){const ids=new Set(es.filter(p=>p.pos===pos).map(p=>p.id));const L=(t.dep[pos]||[]).filter(i=>ids.has(i));for(const p of es)if(p.pos===pos&&!L.includes(p.id)){let k=L.length;while(k>0&&Pj(L[k-1]).o<p.o&&k>POS[pos].st)k--;L.splice(k,0,p.id)}t.dep[pos]=L}}
 function lado(i){const t=T(i);if(t.i!==G.eu||t.auto)ordAuto(t,true);else acertaDep(t);const dep={};for(const pos of PK)dep[pos]=t.dep[pos].map(Pj);const s=t.staff;
   const dif=i===G.eu?[1.6,0,-1.4][G.op.dif]:0;
-  return{t,dep,tat:t.i===G.eu?JSON.parse(JSON.stringify(t.tat)):t.tat,bo:(s.oc.q-60)*.045,bd:(s.dc.q-60)*.045,be:(s.st.q-60)*.1,hab:dif,med:t.obra.med}}
+  return{t,dep,tat:t.i===G.eu?JSON.parse(JSON.stringify(t.tat)):t.tat,bo:(s.oc.q-60)*.045,bd:(s.dc.q-60)*.045,be:(s.st.q-60)*.1,hab:dif+(typeof forcaPer==='function'?forcaPer(i):0),med:t.obra.med}}
 let _fc=null;
 function forcaT(i){if(!_fc){const L=G.ts.map(t=>{const es=elenco(t.i),b={};for(const p of es)(b[p.pos]=b[p.pos]||[]).push(p.o);const m=(pos,n)=>{const l=(b[pos]||[]).sort((x,y)=>y-x).slice(0,n);while(l.length<n)l.push(50);return l.reduce((a,c)=>a+c,0)/n};
    const atk=m('QB',1)*.34+m('WR',3)*.18+m('OT',2)*.14+m('OG',2)*.1+m('C',1)*.05+m('RB',2)*.09+m('TE',1)*.1,def=m('EDGE',2)*.22+m('DT',2)*.18+m('LB',3)*.18+m('CB',3)*.24+m('S',2)*.18,esp=(m('K',1)+m('P',1))/2;return{i:t.i,atk,def,esp,tot:atk*.52+def*.43+esp*.05}});
@@ -38,7 +38,7 @@ const espaco=i=>G.op.semTeto&&i===G.eu?999:Math.round((G.teto-folha(i)-morto(i))
 // ---- criação do mundo ----
 function criaMundo(op){
  const fz=op.base&&typeof forcasLista==='function'?forcasLista(op.base):null;
- G={v:1,ps:{},pid:1,ts:[],eu:op.time,ano:2026,fase:'pre',sem:1,op:op.op,teto:TETO0,jogos:[],news:[],inbox:[],hist:[],rec:{},fav:[],obs:0,dc:null,modoC:op.modoC||'fav',tec:{n:op.tec||(op.gen==='f'?'Técnica':'Técnico'),gen:op.gen||'h',rep:op.rep,v:0,d:0,e:0,tit:0,sb:0,po:0,h:[],conq:{},ini:2026},alvoDraft:[]};
+ G={v:1,ps:{},pid:1,ts:[],eu:op.time,ano:2026,fase:'pre',sem:1,op:op.op,teto:TETO0,jogos:[],news:[],inbox:[],hist:[],rec:{},fav:[],obs:0,dc:null,modoC:op.modoC||'fav',tec:{n:op.tec||(op.gen==='f'?'Técnica':'Técnico'),gen:op.gen||'h',rep:op.rep,v:0,d:0,e:0,tit:0,sb:0,po:0,h:[],conq:{},ini:2026},alvoDraft:[],psem:1+Math.floor(R()*1e9)};
  TIMES.forEach((x,i)=>{const[ab,ci,no,conf,div,c1,c2,est,cap,dome,frio,f00,mk]=x,f0=fz?fz[i]:f00;
   G.ts.push({i,ab,ci,no,conf,div,c1,c2,est,cap,dome,frio,mk,f0,rep:cl(f0-6+mk,50,96),tat:{...TATICA0(),of:pick(['equil','west','west','vert','air','power','zone','zone','rpo']),df:pick(['d43','d43','d34','d34','d425','d425','d46']),rp:ri(42,49),risco:ri(0,2),blitz:ri(0,2),cob:ri(0,2),prof:ri(0,2),rod:ri(0,2)},
    caixa:60+mk*10+ri(0,20),obra:{est:ri(1,3),ct:ri(1,3),med:ri(1,3),olh:ri(1,3)},ing:90+mk*6,dir:65,tor:65,staff:{},coach:{n:novoNome(),a:0},v:0,d:0,e:0,morto:0,tit:[],fin:{},hist:[]})});
@@ -142,7 +142,7 @@ function clima(t,s){if(t.dome)return{k:'coberto',n:'Estádio coberto',g:21};cons
  if(r>.91)return{k:'vento',n:'Vento forte',vento:1,g};if(r>.865&&g<22)return{k:'nevoa',n:'Neblina',nevoa:1,g};
  if(g>=30)return{k:'calor',n:'Calor forte',calor:1,g};if(r>.68)return{k:'nublado',n:'Nublado',g};if(g<=3)return{k:'frio',n:'Frio intenso',g};return{k:'limpo',n:'Tempo aberto',g}}
 // ---- temporada ----
-function abreTemporada(){const rk=G.ultRank||G.ord0;
+function abreTemporada(){for(const p of elenco(G.eu)){p.mor=Math.round(66+(p.mor-66)*.55);delete p.prom}const rk=G.ultRank||G.ord0;
  G.jogos=calendario(G.ano,rk).map((j,i)=>({...j,id:i,cl:clima(T(j.h),j.s)}));G.sem=1;G.ds=0;G.fase='reg';if(typeof marcaTemporada==='function')marcaTemporada();
  for(const t of G.ts){t.v=t.d=t.e=0;t.ms=null;t.fin={};t.pf=0;t.seed=0;if(!t.fc)t.fc=forcaT(t.i).tot}
  for(const p of Object.values(G.ps)){p.s={};p.inj=0;p.en=100}
@@ -209,7 +209,7 @@ function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoS
  const des=js.filter(j=>j!==mj&&j.d);const zeb=des.map(j=>({j,p:venc(j)===j.h?chanceV(j):1-chanceV(j)})).sort((a,b)=>a.p-b.p)[0];if(zeb&&zeb.p<.33&&venc(zeb.j)>=0){const j=zeb.j,w=venc(j);noticia(`Zebra: ${T(w).no} derruba ${T(w===j.h?j.a:j.h).no}`,`Placar final: ${T(j.a).ab} ${j.as}, ${T(j.h).ab} ${j.hs}.`,'liga',j.id)}
  recordes(js);if(typeof marcasSemana==='function')marcasSemana();
  // moral
- for(const p of elenco(G.eu)){const st=meu().dep[p.pos].indexOf(p.id)<POS[p.pos].st;p.mor=cl(p.mor+(st?1:p.o>=76?-1.6:0)+(mj&&venc(mj)===G.eu?1:mj?-.6:0),10,100);if(p.mor<30&&!p.rec){p.rec=1;msg('Vestiário',`${p.n} está insatisfeito`,`${p.n} quer jogar mais e pediu para ser ouvido. Escale, renove ou negocie o jogador.`)}if(p.mor>50)p.rec=0}
+ if(typeof semanaPers==='function'&&G.fase!=='off')semanaPers(!mj||venc(mj)<0?0:venc(mj)===G.eu?1:-1);
  G.obs+=2+meu().obra.olh+Math.round((meu().staff.ol.q-55)/12);
  if(s<=9)propostasIA();if(typeof treinaRivais==='function'&&s<=18)treinaRivais();aiSemana();
  if(s>=8&&s<18&&G.op.dem&&meu().dir<7&&!(G.modoC==='ini'&&!G.tec.h.length))return demite('A diretoria perdeu a confiança no seu trabalho.');
@@ -272,15 +272,15 @@ function noticia(t,x,k,j){G.news.unshift({t,x,k,j,ano:G.ano,s:G.sem});if(G.news.
 function msg(de,t,x,ac){G.inbox.unshift({id:R().toString(36).slice(2),de,t,x,ac,s:G.sem,ano:G.ano,l:0});if(G.inbox.length>80)G.inbox.pop()}
 // ---- mercado ----
 function podeAssinar(i,sal){return espaco(i)>=sal&&(elenco(i).length<53||G.fase==='off')}
-function dispensa(p){const t=T(p.t);const m=p.anos>1?Math.round(p.sal*.4*10)/10:Math.round(p.sal*.15*10)/10;t.morto=Math.round(((t.morto||0)+m)*10)/10;p.t=-1;p.lst=0;p.anos=0;mexeu();return m}
+function dispensa(p){if(typeof saiuPer==='function')saiuPer(p);const t=T(p.t);const m=p.anos>1?Math.round(p.sal*.4*10)/10:Math.round(p.sal*.15*10)/10;t.morto=Math.round(((t.morto||0)+m)*10)/10;p.t=-1;p.lst=0;p.anos=0;mexeu();return m}
 // antes da virada de contratos, renovações contam no teto do ano seguinte
 const antesVirada=()=>!(G.fase==='off'&&(virou()||G.et==='camp'));
 const viraAno=()=>G.fase==='off'&&antesVirada();
 function tetoLivre(p){if(G.op.semTeto)return 999;const m=p.t===G.eu;if(viraAno())return Math.round((G.teto*1.055-elenco(G.eu).filter(x=>x!==p&&x.anos>1).reduce((s,x)=>s+x.sal,0))*10)/10;return Math.round((espaco(G.eu)+(m?p.sal:0))*10)/10}
-function pedida(p,i=G.eu){const b=salMerc(p),t=T(i);const x=1.04-(t.rep-70)*.0022-(pct(t)>.6?.03:0)+(p.t===i&&p.mor<45?.12:0);return Math.max(1,Math.round(b*x*10)/10)}
+function pedida(p,i=G.eu){const b=salMerc(p),t=T(i);const x=1.04-(t.rep-70)*.0022-(pct(t)>.6?.03:0)+(p.t===i&&p.mor<45?.12:0);return Math.max(1,Math.round(b*x*(typeof pedePer==='function'?pedePer(p,i):1)*10)/10)}
 function contrata(p,i,sal,anos){p.t=i;p.sal=sal;p.anos=anos;p.mor=72;p.lst=0;numera(p);acertaDep(T(i));mexeu()}
 function interesse(p,sal,anos,i=G.eu){const pd=pedida(p,i);let r=sal/pd;if(p.idade<27&&anos>4)r-=.05;if(p.idade>30&&anos>=2)r+=.03;if(p.idade>=33&&anos>3)r-=.02;if(anos===1&&p.o>75)r-=.05;return r}
-function respProposta(p,sal,anos){const r=interesse(p,sal,anos);if(r>=1)return{ok:1};if(r>.93&&R()<.4)return{ok:1};return{ok:0,c:Math.round(pedida(p)*(1+(anos===1&&p.o>75?.05:0))*10)/10}}
+function respProposta(p,sal,anos){const r=interesse(p,sal,anos);if(r>=1)return{ok:1};if(r>.93&&R()<(typeof cedePer==='function'?cedePer(p):.4))return{ok:1};return{ok:0,c:Math.round(pedida(p)*(1+(anos===1&&p.o>75?.05:0))*10)/10}}
 const nec=(i,pos)=>{const L=elenco(i).filter(p=>p.pos===pos).sort((a,b)=>b.o-a.o),st=POS[pos].st;return{n:L.length,b:L.length>=st?L.slice(0,st).reduce((s,p)=>s+p.o,0)/st:45,p:L[st-1]?L[st-1].o:40}};
 function trocaVale(i,dou,rec){// IA i: recebe "dou" (do usuário), entrega "rec"
  const v=(x,rece)=>x.r?valorPick(x.r,x.o):valor(x)*(rece?(1+cl((x.o-nec(i,x.pos).p)*.025,-.35,.3)):(x.o>=nec(i,x.pos).p?1.12:.95));
@@ -292,7 +292,7 @@ function avaliaTroca(i,dou,rec){const{g,p}=trocaVale(i,dou,rec);const jd=dou.fil
  if(eu<0)return{ok:0,m:'O seu time estoura o teto salarial com essa troca.'};if(ei<0)return{ok:0,m:`${T(i).no} não tem espaço no teto salarial.`};
  if(G.fase!=='off'){if(elenco(G.eu).length-jd.length+jr.length>53)return{ok:0,m:'O seu elenco passaria de 53 jogadores.'};if(elenco(i).length-jr.length+jd.length>53)return{ok:0,m:`O elenco do ${T(i).no} passaria de 53 jogadores.`}}
  const q=g/(p*m);return{ok:q>=1,q,m:q>=1?`${T(i).no} aceita.`:q>.85?`${T(i).no} está perto de aceitar. Falta pouco.`:q>.6?`${T(i).no} quer bem mais.`:`${T(i).no} não vê vantagem nenhuma.`}}
-function fazTroca(i,dou,rec){for(const x of dou)x.r?x.d=i:(x.t=i,x.lst=0,numera(x));for(const x of rec)x.r?x.d=G.eu:(x.t=G.eu,x.mor=70,numera(x));acertaDep(meu());ordAuto(T(i));mexeu();const f=x=>x.r?`escolha de ${x.r}ª rodada`:x.n;noticia(`Troca entre ${meu().no} e ${T(i).no}`,`${meu().no} recebe ${rec.map(f).join(', ')}. ${T(i).no} recebe ${dou.map(f).join(', ')}.`,'mercado')}
+function fazTroca(i,dou,rec){if(typeof saiuPer==='function')dou.forEach(x=>x.r||saiuPer(x));for(const x of dou)x.r?x.d=i:(x.t=i,x.lst=0,numera(x));for(const x of rec)x.r?x.d=G.eu:(x.t=G.eu,x.mor=70,numera(x));acertaDep(meu());ordAuto(T(i));mexeu();const f=x=>x.r?`escolha de ${x.r}ª rodada`:x.n;noticia(`Troca entre ${meu().no} e ${T(i).no}`,`${meu().no} recebe ${rec.map(f).join(', ')}. ${T(i).no} recebe ${dou.map(f).join(', ')}.`,'mercado')}
 function propostasIA(){const L=elenco(G.eu).filter(p=>p.lst||R()<.004);G.prop=(G.prop||[]).filter(x=>x.ate>=G.sem&&Pj(x.p)&&Pj(x.p).t===G.eu);
  for(const p of L){if(R()>.75)continue;const c=shuf(G.ts.filter(t=>t.i!==G.eu&&espaco(t.i)>p.sal&&elenco(t.i).length<=53)).slice(0,12).sort((a,b)=>nec(a.i,p.pos).p-nec(b.i,p.pos).p)[0];if(!c||nec(c.i,p.pos).p>p.o+4)continue;
   const v=valor(p)*(.8+R()*.3);const pk=G.picks[G.ano+1].filter(x=>x.d===c.i).map(x=>({x,v:valorPick(x.r,x.o)})).filter(x=>x.v<=v*1.15).sort((a,b)=>b.v-a.v)[0];if(!pk||G.prop.some(z=>z.p===p.id&&z.t===c.i))continue;

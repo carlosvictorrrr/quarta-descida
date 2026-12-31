@@ -5,7 +5,7 @@ const vagasTr = () => 5 + meu().obra.ct;
 // pontos por sessão; a cada 100, o atributo sobe 1
 function ganhoTr(p, i, int = treinoG().int) {
   if (p.a[i] >= 99) return 0; const id = p.idade <= 23 ? 1.5 : p.idade <= 26 ? 1.2 : p.idade <= 29 ? .9 : p.idade <= 32 ? .6 : .35, t = T(p.t), q = POS[p.pos].u === 'D' ? t.staff.dc.q : POS[p.pos].u === 'E' ? t.staff.st.q : t.staff.oc.q;
-  return 11 * id * (p.pot > p.o ? 1 + Math.min(.5, (p.pot - p.o) * .05) : .45) * (1 + (q - 60) * .008) * (1 + (t.obra.ct - 1) * .06) * (p.a[i] > 88 ? .6 : 1) * INT_TR[int][2];
+  return 11 * id * (typeof treinoPer === 'function' ? treinoPer(p) : 1) * (p.pot > p.o ? 1 + Math.min(.5, (p.pot - p.o) * .05) : .45) * (1 + (q - 60) * .008) * (1 + (t.obra.ct - 1) * .06) * (p.a[i] > 88 ? .6 : 1) * INT_TR[int][2];
 }
 // onde uma sessão rende mais para o geral do jogador
 const melhorAt = p => POS[p.pos].at.map((x, i) => ({ i, v: x[1] * ganhoTr(p, i, 1) * (p.a[i] >= 95 ? .3 : 1) * (1 + (90 - p.a[i]) * .008) })).sort((a, b) => b.v - a.v)[0];

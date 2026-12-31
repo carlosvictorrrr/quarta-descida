@@ -1,6 +1,6 @@
 // node teste/motor.test.js [temporadas] [inv]  confere calendário, médias do motor e a virada de ano
 const fs=require('fs'),vm=require('vm'),path=require('path');
-const src=['dados','elencos','draft','motor','liga','nuvem','carreiras','historia','patrocinio','eventos','calendario','treino'].map(f=>fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8')).join('\n');
+const src=['dados','elencos','draft','motor','liga','nuvem','carreiras','historia','patrocinio','personalidade','eventos','calendario','treino'].map(f=>fs.readFileSync(path.join(__dirname,'../js',f+'.js'),'utf8')).join('\n');
 vm.runInThisContext(src+`
 ;(function(){const N=+(process.argv[2]||2);const A=(c,m)=>{if(!c){console.log('FALHOU:',m);process.exitCode=1}};
 const real=process.argv[3]!=='inv';if(real){const r=lerBase(ELENCOS);A(!r.err.length,'linhas ruins '+r.err);criaMundo({time:8,rep:55,op:{dif:1,dem:0,les:1},base:r.out});A(G.ts.every(t=>elenco(t.i).length===53),'53 reais');const nm=new Set(r.out.map(x=>x.n));A(Object.values(G.ps).filter(p=>p.t>=0&&!nm.has(p.n)).length===0,'só nomes reais nos times')}else criaMundo({time:8,rep:55,op:{dif:1,dem:0,les:1}});
