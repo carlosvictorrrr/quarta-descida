@@ -24,6 +24,7 @@ function destinosAv() {
 const paradaLeve = () => !(G.op && G.op.av === false);
 // o que faz o avanço parar: devolve [texto, ação, argumento, rótulo] ou nada
 function motivoParar(a) {
+  if (desOn() && G.des.fim) return ['O desafio terminou.', 'desfim', '', 'Ver o resultado'];
   if (G.demitido) return ['A diretoria trocou o comando do time.', 'ir', 'painel', 'Ver convites']; if (G.fase === 'off') return ['A temporada acabou.', 'ir', 'painel', 'Ver o balanço'];
   cuidaAux('les'); cuidaAux('vagas'); const p = problemas()[0]; if (p) return [p, 'ir', /Faltam/.test(p) ? 'mercado' : 'elenco', 'Resolver'];
   if (evLigado() && evAtual()) { if (!paradaLeve()) G.ev = null; else return ['Um acontecimento pede a sua decisão.', 'evver', '', 'Decidir']; }

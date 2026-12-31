@@ -1,5 +1,6 @@
 // Utilidades e motor da partida, jogada a jogada.
-const R=Math.random, ri=(a,b)=>a+Math.floor(R()*(b-a+1)), pick=a=>a[Math.floor(R()*a.length)], cl=(x,a,b)=>x<a?a:x>b?b:x;
+// sorteio do jogo inteiro: o modo desafio troca por um com semente enquanto monta a situação
+let R=Math.random;const ri=(a,b)=>a+Math.floor(R()*(b-a+1)), pick=a=>a[Math.floor(R()*a.length)], cl=(x,a,b)=>x<a?a:x>b?b:x;
 const gau=(m=0,s=1)=>m+s*Math.sqrt(-2*Math.log(1-R()))*Math.cos(6.283185*R()), expo=m=>-m*Math.log(1-R());
 const wpick=(arr,w)=>{let t=0;for(const x of w)t+=x;let r=R()*t;for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i]}return arr[arr.length-1]};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};

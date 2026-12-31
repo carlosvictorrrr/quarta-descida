@@ -28,7 +28,7 @@ function ordAuto(t,poupa){const d={};const es=naAtiva(t.i);for(const pos of PK)d
 function acertaDep(t){if(!t.dep)return ordAuto(t);const es=naAtiva(t.i);for(const pos of PK){const ids=new Set(es.filter(p=>p.pos===pos).map(p=>p.id));const L=(t.dep[pos]||[]).filter(i=>ids.has(i));for(const p of es)if(p.pos===pos&&!L.includes(p.id)){let k=L.length;while(k>0&&Pj(L[k-1]).o<p.o&&k>POS[pos].st)k--;L.splice(k,0,p.id)}t.dep[pos]=L}}
 function lado(i){const t=T(i);if(t.i!==G.eu||t.auto)ordAuto(t,true);else acertaDep(t);const dep={};for(const pos of PK)dep[pos]=t.dep[pos].map(Pj);const s=t.staff;
   const dif=i===G.eu?[1.6,0,-2.1][G.op.dif]:0;
-  return{t,dep,tat:t.i===G.eu?JSON.parse(JSON.stringify(t.tat)):t.tat,bo:(s.oc.q-60)*.045,bd:(s.dc.q-60)*.045,be:(s.st.q-60)*.1+(typeof bonusST==='function'?bonusST(s.st):0),sc:typeof ladoC==='function'?ladoC(s):null,hab:dif+(typeof forcaPer==='function'?forcaPer(i):0),med:t.obra.med}}
+  return{t,dep,tat:t.i===G.eu?JSON.parse(JSON.stringify(t.tat)):t.tat,bo:(s.oc.q-60)*.045,bd:(s.dc.q-60)*.045,be:(s.st.q-60)*.1+(typeof bonusST==='function'?bonusST(s.st):0),sc:typeof ladoC==='function'?ladoC(s):null,hab:dif+(i===G.eu?G.pesoD||0:0)+(typeof forcaPer==='function'?forcaPer(i):0),med:t.obra.med}}
 let _fc=null;
 function forcaT(i){if(!_fc){const L=G.ts.map(t=>{const es=naAtiva(t.i),b={};for(const p of es)(b[p.pos]=b[p.pos]||[]).push(p.o);const m=(pos,n)=>{const l=(b[pos]||[]).sort((x,y)=>y-x).slice(0,n);while(l.length<n)l.push(50);return l.reduce((a,c)=>a+c,0)/n};
    const atk=m('QB',1)*.34+m('WR',3)*.18+m('OT',2)*.14+m('OG',2)*.1+m('C',1)*.05+m('RB',2)*.09+m('TE',1)*.1,def=m('EDGE',2)*.22+m('DT',2)*.18+m('LB',3)*.18+m('CB',3)*.24+m('S',2)*.18,esp=(m('K',1)+m('P',1))/2;return{i:t.i,atk,def,esp,tot:atk*.52+def*.43+esp*.05}});
@@ -217,7 +217,7 @@ function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoS
  if(s>=8&&s<18&&G.op.dem&&meu().dir<7&&!(G.modoC==='ini'&&!G.tec.h.length))return demite('A diretoria perdeu a confiança no seu trabalho.');
  G.sem++;
  if(s===18)montaPO(19);else if(s>18&&s<22){montaPO(s+1);if(s===21&&typeof jogaPB==='function')jogaPB()}else if(s===22)fimTemporada();
- if(typeof sorteiaSemana==='function')sorteiaSemana();if(typeof cuidaAux==='function')cuidaAux();
+ if(typeof sorteiaSemana==='function')sorteiaSemana();if(typeof cuidaAux==='function')cuidaAux();if(typeof confereDes==='function')confereDes();
  mexeu();autosave();return true}
 const j2txt=j=>`Jardas totais: ${T(j.a).ab} ${j.st[1].py+j.st[1].ry}, ${T(j.h).ab} ${j.st[0].py+j.st[0].ry}.`;
 function montaPO(s){const jg=(h,a)=>{const id=G.jogos.length;G.jogos.push({id,s,h,a,cl:clima(T(h),s)})},marca=()=>{if(typeof marcaDias==='function')marcaDias(G.jogos.filter(j=>j.s===s),s)};
@@ -365,7 +365,7 @@ function avancaEtapa(){
  else if(G.et==='camp'){const L=naAtiva(G.eu).length;if(L>53)return'Corte o elenco para 53 jogadores antes de começar a temporada.';if(espaco(G.eu)<0)return'A folha está acima do teto salarial.';completa(G.eu,false);
   G.ano++;G.pre=0;delete G.picks[G.ano];novosPicks(G.ano+2);if(!G.picks[G.ano+1])novosPicks(G.ano+1);const fas=Object.values(G.ps).filter(p=>p.t===-1).sort((a,b)=>b.o-a.o);const cnt={};fas.forEach((p,i)=>{cnt[p.pos]=(cnt[p.pos]||0)+1;if(i>260&&cnt[p.pos]>6)delete G.ps[p.id]});
   G.ts.forEach(t=>{t.fc=forcaT(t.i).tot;if(t.i!==G.eu){for(const k in t.staff)if(R()<.25)t.staff[k]=novoStaff(k,cl(gau(68,9),45,95));if(typeof alinhaC==='function')alinhaC(t);if(t.caixa>90&&R()<.4){const k=pick(Object.keys(OBRAS));if(t.obra[k]<6){t.obra[k]++;t.caixa-=40}}}});G.dr=null;G.prop=[];G.mov=null;G.evo=null;G.convites=[];abreTemporada()}
- if(typeof cuidaAux==='function')cuidaAux();
+ if(typeof cuidaAux==='function')cuidaAux();if(typeof confereDes==='function')confereDes();
  autosave()}
 function diaFA(){const L=Object.values(G.ps).filter(p=>p.t===-1&&p.o>=64).sort((a,b)=>b.o-a.o);const n=[26,34,44,60,80][G.dia-1];let c=0;for(const p of L){if(c>=n)break;const C=G.ts.filter(t=>t.i!==G.eu&&elenco(t.i).length<62&&espaco(t.i)>pedida(p,t.i)+4).map(t=>({t,x:p.o-nec(t.i,p.pos).p+R()*7+(elenco(t.i).filter(q=>q.pos===p.pos).length<POS[p.pos].k?5:-4)})).sort((a,b)=>b.x-a.x)[0];if(C&&C.x>0){const s=pedida(p,C.t.i);contrata(p,C.t.i,s,ri(1,4));G.mov.unshift({n:p.n,pos:p.pos,o:p.o,de:p.de??-1,p:C.t.i,s});c++}}G.mov=G.mov.slice(0,120)}
 function mediaLiga(){const L=Object.values(G.ps).filter(p=>p.t>=0);return L.reduce((a,p)=>a+p.o,0)/L.length}
@@ -378,9 +378,9 @@ function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open(DBN,1);r.
 async function dbOp(m,f){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('s',m),q=f(t.objectStore('s'));t.oncomplete=()=>{d.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}
 // dificuldade: nome e cor (verde, azul e vermelho) em css .dif
 const DIFS=['Fácil','Normal','Difícil'],selo_dif=d=>DIFS[d]?`<span class="dif d${d}">${DIFS[d]}</span>`:'';
-const meta=()=>({c:G.cid||'',d:G.op.dif,t:G.eu,ano:G.ano+(G.pre?1:0),pre:G.pre?1:0,sem:G.sem,fase:G.fase,et:G.et,n:G.tec.n,q:Date.now(),r:`${meu().v}-${meu().d}`});
+const meta=()=>({c:G.cid||'',d:G.op.dif,t:G.eu,ano:G.ano+(G.pre?1:0),pre:G.pre?1:0,sem:G.sem,fase:G.fase,et:G.et,n:G.tec.n,q:Date.now(),r:`${meu().v}-${meu().d}`,des:G.des&&!G.des.livre?{id:G.des.id,nv:G.des.nv,fim:G.des.fim}:undefined});
 let estadoSave='';
-async function salva(slot=slotAtual){if(!G.cid&&typeof novoCid==='function')G.cid=novoCid();const cp=JSON.stringify(G),m=meta(),sn=typeof sincOn==='function'&&sincOn(),an=sn?await cidDoSlot(slot):'';try{await dbOp('readwrite',s=>{s.put(cp,'g'+slot);return s.put(m,'m'+slot)});estadoSave='ok';if(sn){if(an&&an!==m.c)saiuDoSlot(an);sincMudou()}return true}catch(e){_mem['g'+slot]=cp;_mem['m'+slot]=m;estadoSave='mem';return false}}
+async function salva(slot=slotAtual){if(G.des&&G.des.partida)return true;if(!G.cid&&typeof novoCid==='function')G.cid=novoCid();const cp=JSON.stringify(G),m=meta(),sn=typeof sincOn==='function'&&sincOn(),an=sn?await cidDoSlot(slot):'';try{await dbOp('readwrite',s=>{s.put(cp,'g'+slot);return s.put(m,'m'+slot)});estadoSave='ok';if(sn){if(an&&an!==m.c)saiuDoSlot(an);sincMudou()}return true}catch(e){_mem['g'+slot]=cp;_mem['m'+slot]=m;estadoSave='mem';return false}}
 async function lista(){const o={};for(let i=1;i<=6;i++){try{o[i]=await dbOp('readonly',s=>s.get('m'+i))||_mem['m'+i]}catch(e){o[i]=_mem['m'+i]}}return o}
 async function carrega(slot){let s;try{s=await dbOp('readonly',x=>x.get('g'+slot))}catch(e){}s=s||_mem['g'+slot];if(!s)return false;G=JSON.parse(s);slotAtual=slot;mexeu();return true}
 async function apaga(slot){const sc=typeof sincOn==='function'&&sincOn()?await cidDoSlot(slot):'';delete _mem['g'+slot];delete _mem['m'+slot];delete _mem['c'+slot];try{await dbOp('readwrite',s=>{s.delete('g'+slot);s.delete('c'+slot);return s.delete('m'+slot)})}catch(e){}if(sc)await saiuDoSlot(sc)}
