@@ -203,3 +203,5 @@ select{appearance:none;cursor:pointer;font-weight:600;padding-right:36px!importa
 /* personalidade */
 .per{display:inline-flex;align-items:center;gap:4px;background:var(--pc);color:#fff;border-radius:4px;padding:2px 7px 2px 5px;font:700 15px/1.1 var(--disp);vertical-align:middle;white-space:nowrap}.per.gr{font-size:19px;padding:4px 10px 3px 7px}.per.so{padding:3px;border-radius:50%;margin-right:7px}.per.gg{padding:9px;margin:0}.fper{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--sheet2);border-left:6px solid var(--pc);border-radius:var(--r);padding:10px 12px}
 @media(max-width:560px){.fper{grid-template-columns:auto minmax(0,1fr)}.fper>.b{grid-column:1/-1;justify-self:start}}
+/* contratos */
+.ptag{border-left:6px solid var(--flag)}.proj+.proj{margin-top:10px}.pb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin-top:4px}.pb i{display:block;height:100%}.pq{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 5px 0 0;vertical-align:-1px}.pq:not(:first-child){margin-left:10px}

@@ -272,13 +272,36 @@ function noticia(t,x,k,j){G.news.unshift({t,x,k,j,ano:G.ano,s:G.sem});if(G.news.
 function msg(de,t,x,ac){G.inbox.unshift({id:R().toString(36).slice(2),de,t,x,ac,s:G.sem,ano:G.ano,l:0});if(G.inbox.length>80)G.inbox.pop()}
 // ---- mercado ----
 function podeAssinar(i,sal){return espaco(i)>=sal&&(elenco(i).length<53||G.fase==='off')}
-function dispensa(p){if(typeof saiuPer==='function')saiuPer(p);const t=T(p.t);const m=p.anos>1?Math.round(p.sal*.4*10)/10:Math.round(p.sal*.15*10)/10;t.morto=Math.round(((t.morto||0)+m)*10)/10;p.t=-1;p.lst=0;p.anos=0;mexeu();return m}
+function dispensa(p){if(typeof saiuPer==='function')saiuPer(p);const t=T(p.t),m=custoDisp(p);prende(t,m);soltaRe(p);p.t=-1;p.lst=0;p.anos=0;mexeu();return m}
+// ---- contratos reestruturados ----
+// p.re = { a: temporada aliviada, b: salário cheio, d: valor adiado, m: acréscimo por ano depois }. O salário volta ao cheio mais o acréscimo na virada
+const JURO_RE=1.1,cent=v=>Math.round(v*10)/10;
+// temporada que as contas olham agora, quantas o jogador ainda tem a partir dela e quanto pesa em cada uma
+const anoAlvo=()=>G.fase==='off'?G.ano+1:G.ano,tempRest=p=>viraAno()?p.anos-1:p.anos;
+const salEm=(p,k=0)=>p.re&&(p.re.a<anoAlvo()?p.re.a===G.ano&&viraAno():k>0)?cent(p.re.b+p.re.m):p.sal;
+const adiado=p=>p.re?cent(p.re.m*Math.max(0,tempRest(p)-(p.re.a===anoAlvo()?1:0))):0;
+const podeRe=p=>p.t===G.eu&&!G.op.semTeto&&tempRest(p)>=2&&!(p.re&&p.re.a===anoAlvo())&&salEm(p)>=4;
+function contaRe(p,f){const s=salEm(p),n=tempRest(p)-1,d=cent((s-1)*f);return{d,m:cent(d*JURO_RE/n),n,s:cent(s-d)}}
+function reestrutura(p,f){const v=salEm(p),c=contaRe(p,f);p.re={a:anoAlvo(),b:v,d:c.d,m:c.m};p.sal=c.s;mexeu();return c}
+// dinheiro preso: antes da virada vai para o teto do ano seguinte
+const presos=()=>viraAno()?meu().mortoP||0:morto(G.eu);
+function prende(t,v){if(v>0)viraAno()?t.mortoP=cent((t.mortoP||0)+v):t.morto=cent((t.morto||0)+v)}
+const custoDisp=p=>{const s=p.re?p.re.b:p.sal;return cent((viraAno()&&p.anos<=1?0:tempRest(p)>1?s*.4:s*.15)+(p.t===G.eu?adiado(p):0))};
+function soltaRe(p){if(!p.re)return;p.sal=p.re.b;delete p.re}
+// ---- franchise tag ----
+// média dos cinco maiores salários da posição, ou 20% de aumento, o que for maior. Repetir encarece
+const vezTag=p=>p.tag&&p.tag.a===G.ano?p.tag.n+1:1;
+function valorTag(p){const L=Object.values(G.ps).filter(q=>q.t>=0&&q.pos===p.pos&&q!==p).map(q=>q.sal).sort((a,b)=>b-a).slice(0,5),md=L.length?L.reduce((a,b)=>a+b,0)/L.length:salMerc(p),n=vezTag(p),s=p.re?p.re.b:p.sal;return cent(Math.max(md*1.055,s*(n>=3?1.44:1.2),1.5))}
+const tagUsada=()=>G.tag&&G.tag.a===G.ano?Pj(G.tag.p):null,janelaTag=()=>viraAno()&&!G.pre;
+const podeTag=p=>janelaTag()&&!(G.tag&&G.tag.a===G.ano)&&p.t===G.eu&&p.anos<=1;
+function poeTag(p){const v=valorTag(p),n=vezTag(p);G.tag={a:G.ano,p:p.id,s:p.sal,m:p.mor,t:p.tag||null};p.tag={a:G.ano+1,n};delete p.re;p.sal=v;p.anos=2;mexeu();return v}
+function tiraTag(){const p=tagUsada();if(!p||!janelaTag()||p.anos!==2||!p.tag)return false;p.sal=G.tag.s;p.anos=1;p.mor=G.tag.m;if(G.tag.t)p.tag=G.tag.t;else delete p.tag;G.tag=null;mexeu();return true}
 // antes da virada de contratos, renovações contam no teto do ano seguinte
 const antesVirada=()=>!(G.fase==='off'&&(virou()||G.et==='camp'));
 const viraAno=()=>G.fase==='off'&&antesVirada();
-function tetoLivre(p){if(G.op.semTeto)return 999;const m=p.t===G.eu;if(viraAno())return Math.round((G.teto*1.055-elenco(G.eu).filter(x=>x!==p&&x.anos>1).reduce((s,x)=>s+x.sal,0))*10)/10;return Math.round((espaco(G.eu)+(m?p.sal:0))*10)/10}
+function tetoLivre(p){if(G.op.semTeto)return 999;const m=p.t===G.eu;if(viraAno())return Math.round((G.teto*1.055-elenco(G.eu).filter(x=>x!==p&&x.anos>1).reduce((s,x)=>s+salEm(x),0)-(meu().mortoP||0))*10)/10;return Math.round((espaco(G.eu)+(m?p.sal:0))*10)/10}
 function pedida(p,i=G.eu){const b=salMerc(p),t=T(i);const x=1.04-(t.rep-70)*.0022-(pct(t)>.6?.03:0)+(p.t===i&&p.mor<45?.12:0);return Math.max(1,Math.round(b*x*(typeof pedePer==='function'?pedePer(p,i):1)*10)/10)}
-function contrata(p,i,sal,anos){p.t=i;p.sal=sal;p.anos=anos;p.mor=72;p.lst=0;numera(p);acertaDep(T(i));mexeu()}
+function contrata(p,i,sal,anos){delete p.re;delete p.tag;p.t=i;p.sal=sal;p.anos=anos;p.mor=72;p.lst=0;numera(p);acertaDep(T(i));mexeu()}
 function interesse(p,sal,anos,i=G.eu){const pd=pedida(p,i);let r=sal/pd;if(p.idade<27&&anos>4)r-=.05;if(p.idade>30&&anos>=2)r+=.03;if(p.idade>=33&&anos>3)r-=.02;if(anos===1&&p.o>75)r-=.05;return r}
 function respProposta(p,sal,anos){const r=interesse(p,sal,anos);if(r>=1)return{ok:1};if(r>.93&&R()<(typeof cedePer==='function'?cedePer(p):.4))return{ok:1};return{ok:0,c:Math.round(pedida(p)*(1+(anos===1&&p.o>75?.05:0))*10)/10}}
 const nec=(i,pos)=>{const L=elenco(i).filter(p=>p.pos===pos).sort((a,b)=>b.o-a.o),st=POS[pos].st;return{n:L.length,b:L.length>=st?L.slice(0,st).reduce((s,p)=>s+p.o,0)/st:45,p:L[st-1]?L[st-1].o:40}};
@@ -287,12 +310,12 @@ function trocaVale(i,dou,rec){// IA i: recebe "dou" (do usuário), entrega "rec"
  const ord=(L,f)=>L.map(f).sort((a,b)=>b-a).reduce((s,a,k)=>s+a*Math.pow(.86,k),0);
  return{g:ord(dou,x=>v(x,true)),p:ord(rec,x=>v(x,false))}}
 function avaliaTroca(i,dou,rec){const{g,p}=trocaVale(i,dou,rec);const jd=dou.filter(x=>!x.r),jr=rec.filter(x=>!x.r);const m=[1.02,1.1,1.2][G.op.dif];
- const ei=espaco(i)+jr.reduce((s,x)=>s+x.sal,0)-jd.reduce((s,x)=>s+x.sal,0),eu=espaco(G.eu)+jd.reduce((s,x)=>s+x.sal,0)-jr.reduce((s,x)=>s+x.sal,0);
+ const ei=espaco(i)+jr.reduce((s,x)=>s+x.sal,0)-jd.reduce((s,x)=>s+x.sal,0),eu=espaco(G.eu)+jd.reduce((s,x)=>s+x.sal-(viraAno()?0:adiado(x)),0)-jr.reduce((s,x)=>s+x.sal,0);
  if(!dou.length||!rec.length)return{ok:0,m:'Escolha o que cada lado entrega.'};
  if(eu<0)return{ok:0,m:'O seu time estoura o teto salarial com essa troca.'};if(ei<0)return{ok:0,m:`${T(i).no} não tem espaço no teto salarial.`};
  if(G.fase!=='off'){if(elenco(G.eu).length-jd.length+jr.length>53)return{ok:0,m:'O seu elenco passaria de 53 jogadores.'};if(elenco(i).length-jr.length+jd.length>53)return{ok:0,m:`O elenco do ${T(i).no} passaria de 53 jogadores.`}}
  const q=g/(p*m);return{ok:q>=1,q,m:q>=1?`${T(i).no} aceita.`:q>.85?`${T(i).no} está perto de aceitar. Falta pouco.`:q>.6?`${T(i).no} quer bem mais.`:`${T(i).no} não vê vantagem nenhuma.`}}
-function fazTroca(i,dou,rec){if(typeof saiuPer==='function')dou.forEach(x=>x.r||saiuPer(x));for(const x of dou)x.r?x.d=i:(x.t=i,x.lst=0,numera(x));for(const x of rec)x.r?x.d=G.eu:(x.t=G.eu,x.mor=70,numera(x));acertaDep(meu());ordAuto(T(i));mexeu();const f=x=>x.r?`escolha de ${x.r}ª rodada`:x.n;noticia(`Troca entre ${meu().no} e ${T(i).no}`,`${meu().no} recebe ${rec.map(f).join(', ')}. ${T(i).no} recebe ${dou.map(f).join(', ')}.`,'mercado')}
+function fazTroca(i,dou,rec){if(typeof saiuPer==='function')dou.forEach(x=>x.r||saiuPer(x));for(const x of dou)if(!x.r&&x.re){prende(meu(),adiado(x));x.re.m=0}for(const x of dou)x.r?x.d=i:(x.t=i,x.lst=0,numera(x));for(const x of rec)x.r?x.d=G.eu:(x.t=G.eu,x.mor=70,numera(x));acertaDep(meu());ordAuto(T(i));mexeu();const f=x=>x.r?`escolha de ${x.r}ª rodada`:x.n;noticia(`Troca entre ${meu().no} e ${T(i).no}`,`${meu().no} recebe ${rec.map(f).join(', ')}. ${T(i).no} recebe ${dou.map(f).join(', ')}.`,'mercado')}
 function propostasIA(){const L=elenco(G.eu).filter(p=>p.lst||R()<.004);G.prop=(G.prop||[]).filter(x=>x.ate>=G.sem&&Pj(x.p)&&Pj(x.p).t===G.eu);
  for(const p of L){if(R()>.75)continue;const c=shuf(G.ts.filter(t=>t.i!==G.eu&&espaco(t.i)>p.sal&&elenco(t.i).length<=53)).slice(0,12).sort((a,b)=>nec(a.i,p.pos).p-nec(b.i,p.pos).p)[0];if(!c||nec(c.i,p.pos).p>p.o+4)continue;
   const v=valor(p)*(.8+R()*.3);const pk=G.picks[G.ano+1].filter(x=>x.d===c.i).map(x=>({x,v:valorPick(x.r,x.o)})).filter(x=>x.v<=v*1.15).sort((a,b)=>b.v-a.v)[0];if(!pk||G.prop.some(z=>z.p===p.id&&z.t===c.i))continue;
@@ -324,11 +347,11 @@ const ETAPAS=[['balanco','Balanço'],['draft','Draft'],['renov','Renovações'],
 const virou=()=>!!G.pre||Array.isArray(G.mov);
 function aoCamp(){G.et='camp';if(G.pre)G.evo=[];else treinos();for(const t of G.ts)if(t.i!==G.eu)completa(t.i)}
 function avancaEtapa(){
- if(G.et==='balanco'){G.aposent=[];for(const p of Object.values(G.ps)){if(p.t===-2)continue;const x=p.idade-POS[p.pos].d;if(x>=1&&R()<.13*x+(p.t===-1?.35:0)){G.aposent.push({n:p.n,pos:p.pos,t:p.t,o:p.o});delete G.ps[p.id]}}G.ts.forEach(t=>acertaDep(t));mexeu();G.et='draft';iniciaDraft()}
+ if(G.et==='balanco'){G.aposent=[];for(const p of Object.values(G.ps)){if(p.t===-2)continue;const x=p.idade-POS[p.pos].d;if(x>=1&&R()<.13*x+(p.t===-1?.35:0)){G.aposent.push({n:p.n,pos:p.pos,t:p.t,o:p.o});if(p.t===G.eu&&p.re)prende(meu(),adiado(p));delete G.ps[p.id]}}G.ts.forEach(t=>acertaDep(t));mexeu();G.et='draft';iniciaDraft()}
  else if(G.et==='draft'){while(G.dr.k<G.dr.seq.length)draftPasso();G.dc.ids.forEach(id=>{const p=Pj(id);if(p&&p.t===-2){p.t=-1;p.cal=G.ano+1;p.anos=0}});G.dfeito=G.ano;if(virou())aoCamp();else G.et='renov'}
- else if(G.et==='renov'){for(const p of Object.values(G.ps)){if(p.t<0)continue;p.anos--;if(p.anos<=0){if(p.t!==G.eu){const sal=pedida(p,p.t);const L=nec(p.t,p.pos);if(p.o>=L.p-1&&p.o>63&&R()<.68&&folha(p.t)+sal-p.sal<G.teto*.94){p.sal=sal;p.anos=ri(1,4);continue}}else if(p.auto){}
+ else if(G.et==='renov'){const usou=new Set();for(const p of Object.values(G.ps)){if(p.t<0)continue;p.anos--;if(p.re&&p.re.a===G.ano)p.sal=cent(p.re.b+p.re.m);if(p.anos<=0){delete p.re;if(p.t!==G.eu){const sal=pedida(p,p.t);const L=nec(p.t,p.pos);if(p.o>=L.p-1&&p.o>63&&R()<.68&&folha(p.t)+sal-p.sal<G.teto*.94){p.sal=sal;p.anos=ri(1,4);continue}if(p.o>=83&&!usou.has(p.t)&&R()<.55){const v=valorTag(p);if(folha(p.t)+v-p.sal<G.teto*.98){usou.add(p.t);p.sal=v;p.anos=1;p.tag={a:G.ano+1,n:vezTag(p)};if(usou.size<=4)noticia(`${T(p.t).no} segura ${p.n} com a franchise tag`,`${POS[p.pos].n}, geral ${p.o}, fica por mais um ano e recebe ${din(v)}.`,'mercado');continue}}}else if(p.auto){}
     p.de=p.t;p.t=-1;p.anos=0}}
-  G.teto=Math.round(G.teto*1.055);G.ts.forEach(t=>{t.morto=0;acertaDep(t);
+  G.teto=Math.round(G.teto*1.055);G.ts.forEach(t=>{t.morto=t.mortoP||0;t.mortoP=0;acertaDep(t);
    if(t.i!==G.eu){let g=0;while(espaco(t.i)<8&&g++<14){const p=elenco(t.i).filter(p=>p.sal>2).sort((a,b)=>(salMerc(a)-a.sal)-(salMerc(b)-b.sal))[0];if(!p)break;p.t=-1;p.anos=0;mexeu()}}});
   G.et='fa';G.dia=1;G.mov=[];mexeu()}
  // carreiras salvas na ordem antiga chegam aqui sem ter feito o draft
