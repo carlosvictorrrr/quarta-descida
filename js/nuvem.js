@@ -16,7 +16,7 @@ const pendentes = () => Object.values(LOC.times).reduce((s, t) => s + Object.key
 const listaBase = () => LOC.jogadores || (LOC.jogadores === undefined && NUV.jogadores) || ELENCOS;
 
 function limpaNuvem(o) {
-  o = limpaTexto(o) || {}; const r = { v: 1, times: {}, jogadores: typeof o.jogadores === 'string' && o.jogadores ? o.jogadores : null };
+  o = limpaTexto(o) || {}; const r = { v: 1, em: +o.em || 0, times: {}, jogadores: typeof o.jogadores === 'string' && o.jogadores ? o.jogadores : null };
   for (const x of TORIG) {
     const t = o.times && o.times[x[0]]; if (!t || typeof t !== 'object') continue; const q = {};
     for (const k of ['ci', 'no', 'est']) if (typeof t[k] === 'string' && t[k].trim()) q[k] = t[k].trim().slice(0, 45);
@@ -45,11 +45,16 @@ function aplicaNuvem() {
   });
   _forca = null;
 }
-async function carregaNuvem() {
-  if (location.protocol !== 'file:') try {
+// baixa a base publicada; devolve true quando veio algo diferente
+async function baixaNuvem() {
+  if (location.protocol === 'file:') return false;
+  try {
     const r = await Promise.race([fetch('nuvem/base.json', { cache: 'no-cache' }), new Promise((_, n) => setTimeout(() => n(new Error('demorou')), 5000))]);
-    if (r.ok) NUV = limpaNuvem(await r.json());
-  } catch (e) { console.warn('Base compartilhada indisponível:', e.message); }
+    if (!r.ok) return false; const n = limpaNuvem(await r.json()); if (n.em < (NUV.em || 0) || JSON.stringify(n) === JSON.stringify(NUV)) return false; NUV = n; return true;
+  } catch (e) { console.warn('Base compartilhada indisponível:', e.message); return false; }
+}
+async function carregaNuvem() {
+  await baixaNuvem();
   try { const l = await dbOp('readonly', s => s.get('nuvem')); if (l) { const q = limpaNuvem(l); LOC = { times: q.times, jogadores: l.jogadores === undefined ? undefined : q.jogadores }; } } catch (e) {}
   aplicaNuvem();
 }
@@ -124,7 +129,7 @@ async function publica() {
       if (t.logo) { const b = await gh('/git/blobs', { method: 'POST', body: JSON.stringify({ content: t.logo.split(',')[1], encoding: 'base64' }) }); itens.push({ path: `nuvem/logos/${s}.png`, mode: '100644', type: 'blob', sha: b.sha }); t.logo = `nuvem/logos/${s}.png?v=${v}`; }
       base.times[s] = { ...base.times[s], ...t }; if (base.times[s].logo === '') delete base.times[s].logo; }
     if (LOC.jogadores !== undefined) base.jogadores = LOC.jogadores;
-    itens.push({ path: 'nuvem/base.json', mode: '100644', type: 'blob', content: JSON.stringify(base, null, 1) });
+    base.em = v; itens.push({ path: 'nuvem/base.json', mode: '100644', type: 'blob', content: JSON.stringify(base, null, 1) });
     const nova = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: arv, tree: itens }) }), n = pendentes();
     const c = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: `Atualiza logos, estádios e jogadores (${n} ${n > 1 ? 'mudanças' : 'mudança'})`, tree: nova.sha, parents: [topo] }) });
     await gh('/git/refs/heads/' + ramo, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
@@ -147,23 +152,22 @@ function personaliza(fica) {
   <details><summary style="cursor:pointer;font-weight:600;padding:8px 0">Como criar a chave</summary><ol style="margin:0 0 10px;padding-left:22px"><li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--link)">github.com/settings/personal-access-tokens/new</a>.</li><li>Em Repository access, escolha Only select repositories e marque só o repositório do jogo.</li><li>Em Permissions, abra Repository permissions e deixe Contents em Read and write.</li><li>Gere, copie e cole a chave aqui. Não mande essa chave para ninguém.</li></ol></details>`}
   <div class="li">${naClaude() ? '' : b('ppublica', 'Publicar para todos', '', 'go')}${b('pbaixa', 'Baixar pacote')}<label class="b up">Abrir pacote<input type="file" id="ppac" accept=".json,application/json" data-c="ppac"></label>${n ? b('pdesfaz', 'Descartar mudanças', '', 'no') : ''}</div><p id="ghmsg" role="status" style="margin-top:10px;font-weight:600">${esc(GHX.msg)}</p></section>
   <section class="p"><h2>Times e estádios</h2><div class="g2" style="gap:0 28px">${TIMES.map((x, i) => `<div class="item">${mini(i, 74)}<div><b>${esc(x[1])} ${esc(x[2])}</b><div class="sm mu">${esc(x[7])}</div><div class="li" style="margin-top:6px"><label class="b mi up">${LOGO[i] ? 'Trocar logo' : 'Enviar logo'}<input type="file" id="pl${i}" accept="image/*" data-c="plogo" data-x="${i}" aria-label="Logo do ${esc(x[2])}"></label>${LOGO[i] ? b('ptira', 'Tirar', i, 'mi no') : ''}${b('pedita', 'Editar', i, 'mi')}</div></div></div>`).join('')}</div></section>
-  <section class="p"><h2>Jogadores</h2><p>${meuTxt ? 'Em uso: a sua lista.' : `Em uso: os elencos da NFL em ${ELENCOS_DIA.split('-').reverse().join('/')}.`} As notas são estimativas a partir de produção, tempo em campo, contrato e draft. Ela vale para carreiras novas.</p>
+  <section class="p"><h2>Jogadores</h2><p>${meuTxt ? 'Em uso: a sua lista.' : `Em uso: os elencos da NFL em ${ELENCOS_DIA.split('-').reverse().join('/')}.`} As notas são estimativas a partir de produção, tempo em campo, contrato e draft. A lista vale para carreiras novas, e cada mudança entra também nas carreiras que já usam os elencos da NFL.</p>
   <p class="sm mu" style="margin:8px 0">Uma linha por jogador: sigla;nome;posição;idade;geral;número;potencial;universidade;anos de liga. Só as cinco primeiras são obrigatórias. Use LIVRE no lugar da sigla para agentes livres.</p>
   <textarea id="plista" rows="9" aria-label="Lista de jogadores" spellcheck="false" style="font-size:16px">${esc(listaBase())}</textarea><div class="li" style="margin-top:8px">${b('plistaok', 'Usar esta lista', '', 'go')}${b('plistabx', 'Baixar lista')}${meuTxt ? b('plistaor', 'Voltar aos elencos originais') : ''}</div></section></main>`;
   scrollTo(0, y);
 }
 function acoesNuvem() {
   Object.assign(AC, {
-    personaliza() { fechaD(); GHX.msg = ''; personaliza(); }, pvolta() { G ? render(1) : menu(); },
+    personaliza() { fechaD(); GHX.msg = ''; personaliza(); }, pvolta() { G ? abriuCarreira() : menu(); },
     ppublica() { GHX.repo = $('#ghrepo').value.trim(); GHX.chave = $('#ghchave').value.trim(); publica(); },
     pbaixa() { const t = {}; for (const s of new Set([...Object.keys(NUV.times), ...Object.keys(LOC.times)])) { t[s] = { ...NUV.times[s], ...LOC.times[s] }; if (t[s].logo && !t[s].logo.startsWith('data:')) delete t[s].logo; } baixa('quarta-descida-times.json', JSON.stringify({ v: 1, times: t, jogadores: LOC.jogadores ?? NUV.jogadores }), 'application/json'); },
     pdesfaz: () => pergunta('Descartar mudanças', 'As logos e os nomes ainda não publicados somem deste navegador.', 'Descartar', 'pdesfazsim'), async pdesfazsim() { fechaD(); LOC = { times: {}, jogadores: undefined }; await guardaLocal(); personaliza(true); },
     async ptira(x) { mudaTime(+x, { logo: '' }); await guardaLocal(); personaliza(true); },
     pedita(x) { const t = TIMES[+x]; dlg('<div><h2>Editar time</h2></div>', `<div class="form"><label class="f"><span>Cidade</span><input id="qc" value="${esc(t[1])}" maxlength="30"></label><label class="f"><span>Nome</span><input id="qn" value="${esc(t[2])}" maxlength="24"></label><label class="f"><span>Estádio</span><input id="qe" value="${esc(t[7])}" maxlength="45"></label><label class="f"><span>Cor principal</span><input id="q1" type="color" value="${cor(t[5])}"></label><label class="f"><span>Cor secundária</span><input id="q2" type="color" value="${cor(t[6])}"></label></div><div class="li">${b('peditaok', 'Salvar time', x, 'go')}</div>`); },
     async peditaok(x) { const i = +x, g = k => limpaTexto($('#' + k).value.trim()), o = TIMES[i]; mudaTime(i, { ci: g('qc') || o[1], no: g('qn') || o[2], est: g('qe') || o[7], c1: g('q1').toLowerCase() === o[5].toLowerCase() ? o[5] : g('q1'), c2: g('q2').toLowerCase() === o[6].toLowerCase() ? o[6] : g('q2') }); fechaD(); await guardaLocal(); personaliza(true); aviso('Time salvo neste navegador.'); },
-    async plistaok() { const t = limpaTexto($('#plista').value), r = lerBase(t); if (r.err.length) return aviso(`Confira as linhas ${r.err.slice(0, 6).join(', ')}.`); if (!r.out.length) return aviso('A lista está vazia.'); LOC.jogadores = t.trim() === ELENCOS.trim() ? null : t; if (LOC.jogadores === NUV.jogadores) LOC.jogadores = undefined; await guardaLocal(); personaliza(true); aviso('Lista guardada. Ela vale para as próximas carreiras.'); },
+    async plistaok() { const t = limpaTexto($('#plista').value), r = lerBase(t); if (r.err.length) return aviso(`Confira as linhas ${r.err.slice(0, 6).join(', ')}.`); if (!r.out.length) return aviso('A lista está vazia.'); LOC.jogadores = t.trim() === ELENCOS.trim() ? null : t; if (LOC.jogadores === NUV.jogadores) LOC.jogadores = undefined; await guardaLocal(); personaliza(true); aviso('Lista guardada neste navegador.'); },
     async plistaor() { LOC.jogadores = NUV.jogadores ? null : undefined; await guardaLocal(); personaliza(true); }, plistabx: () => baixa('jogadores.csv', listaBase(), 'text/csv'),
-    aplicanomes() { TIMES.forEach((x, i) => Object.assign(T(i), { ci: x[1], no: x[2], est: x[7], c1: x[5], c2: x[6] })); muda(); aviso('Nomes, cores e estádios atualizados nesta carreira.'); },
   });
   Object.assign(CH, {
     plogo(e) { if (e.files[0]) enviaLogos([e.files[0]], +e.dataset.x); }, plogos(e) { if (e.files.length) enviaLogos([...e.files]); },

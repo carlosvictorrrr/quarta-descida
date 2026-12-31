@@ -67,7 +67,7 @@ function lerBase(txt){const out=[],err=[];String(txt).split(/\r?\n/).forEach((l,
   x.num=n(5,0,99);x.pot=n(6,40,99);x.fac=c[7]?c[7].slice(0,40):undefined;x.exp=n(8,0,30);if(c[9])x.at=c[9].split('/').map(v=>+v>=35&&+v<=99?Math.round(+v):0);out.push(x)});return{out,err}}
 // atributos que somam o geral pedido, respeitando os que vieram fixos
 function atribsFixos(pos,o,fx){const a=atribs(pos,o);if(!fx||!fx.some(Boolean))return a;a.forEach((_,i)=>{if(fx[i])a[i]=fx[i]});for(let k=0;k<20;k++){const d=o-calcO(pos,a);if(!d)break;a.forEach((_,i)=>{if(!fx[i])a[i]=cl(a[i]+Math.sign(d)*Math.ceil(Math.abs(d)*.6),35,99)})}return a}
-function veste(p,x){p.n=x.n;p.idade=x.idade;p.a=atribsFixos(x.pos,x.o,x.at);p.o=calcO(x.pos,p.a);p.pot=Math.max(p.o,x.pot??(x.idade<27?p.o+ri(0,7):p.o));if(x.num!==undefined)p.num=x.num;if(x.fac)p.fac=x.fac;p.exp=x.exp??Math.max(0,x.idade-22)}
+function veste(p,x){p.bk=x.n+'|'+x.pos+'|'+(x.fac||'');p.n=x.n;p.idade=x.idade;p.a=atribsFixos(x.pos,x.o,x.at);p.o=calcO(x.pos,p.a);p.pot=Math.max(p.o,x.pot??(x.idade<27?p.o+ri(0,7):p.o));if(x.num!==undefined)p.num=x.num;if(x.fac)p.fac=x.fac;p.exp=x.exp??Math.max(0,x.idade-22)}
 function aplicaBase(L,novo){const g={};L.forEach(x=>{if(x.t>=0)(g[x.t+x.pos]=g[x.t+x.pos]||[]).push(x)});for(const k in g){const N=g[k].sort((a,b)=>b.o-a.o),E=elenco(N[0].t).filter(p=>p.pos===N[0].pos).sort((a,b)=>b.o-a.o);
   N.forEach((x,i)=>{const p=E[i]||(elenco(x.t).length<53?novoJog(x.pos,x.o,x.idade,x.t):null);if(p)veste(p,x)})}
  if(novo){const lv=L.filter(x=>x.t<0);if(lv.length){const ps=new Set(lv.map(x=>x.pos));for(const p of Object.values(G.ps))if(p.t===-1&&ps.has(p.pos))delete G.ps[p.id];for(const x of lv){const p=novoJog(x.pos,x.o,x.idade,-1);veste(p,x);p.anos=0}}
@@ -303,6 +303,6 @@ let estadoSave='';
 async function salva(slot=slotAtual){const cp=JSON.stringify(G),m=meta();try{await dbOp('readwrite',s=>{s.put(cp,'g'+slot);return s.put(m,'m'+slot)});estadoSave='ok';return true}catch(e){_mem['g'+slot]=cp;_mem['m'+slot]=m;estadoSave='mem';return false}}
 async function lista(){const o={};for(let i=1;i<=6;i++){try{o[i]=await dbOp('readonly',s=>s.get('m'+i))||_mem['m'+i]}catch(e){o[i]=_mem['m'+i]}}return o}
 async function carrega(slot){let s;try{s=await dbOp('readonly',x=>x.get('g'+slot))}catch(e){}s=s||_mem['g'+slot];if(!s)return false;G=JSON.parse(s);slotAtual=slot;mexeu();return true}
-async function apaga(slot){delete _mem['g'+slot];delete _mem['m'+slot];try{await dbOp('readwrite',s=>{s.delete('g'+slot);return s.delete('m'+slot)})}catch(e){}}
+async function apaga(slot){delete _mem['g'+slot];delete _mem['m'+slot];delete _mem['c'+slot];try{await dbOp('readwrite',s=>{s.delete('g'+slot);s.delete('c'+slot);return s.delete('m'+slot)})}catch(e){}}
 function autosave(){if(typeof indexedDB==='undefined')return;clearTimeout(_sv);_sv=setTimeout(()=>salva(),500)}
 function valido(o){return !!(o&&o.v===1&&Array.isArray(o.ts)&&o.ts.length===32&&o.ps&&o.tec&&Array.isArray(o.jogos)&&Number.isInteger(o.eu))}
