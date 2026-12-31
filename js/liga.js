@@ -53,8 +53,21 @@ function criaMundo(op){
  G.picks={};[2027,2028].forEach(novosPicks);
  if(op.base)aplicaBase(op.base,true);
  G.m0=mediaLiga();meu().coach={n:G.tec.n,a:0};meu().auto=true;meu().tat=TATICA0();mexeu();
- abreTemporada();
+ if(op.draft)preDraft(op.base);else abreTemporada();
  return G}
+// a carreira começa pelo draft: os calouros reais saem dos times e voltam para a lista, na ordem de escolha verdadeira
+function preDraft(base){const prim=G.ano;G.ano=prim-1;G.pre=1;G.fase='off';G.et='draft';G.obs=30;G.evo=[];G.picks={};[prim,prim+1].forEach(novosPicks);
+ const real=base&&typeof DRAFT_REAL==='string'&&DRAFT_ANO===prim;
+ if(real){const ch=(n,p,f)=>n+'|'+p+'|'+(f||''),na=new Map(base.map(x=>[ch(x.n,x.pos,x.fac),x])),dono=new Map(Object.values(G.ps).filter(p=>p.bk).map(p=>[p.bk,p])),ids=[],seq=[];
+  DRAFT_REAL.split('\n').forEach(l=>{const c=l.split(';');if(c[0])seq.push({r:+c[0],o:SIGLA0.indexOf(c[1]),d:SIGLA0.indexOf(c[1])});if(!c[2])return;
+   const b=ch(c[2],c[3],c[8]),x=na.get(b)||{n:c[2],pos:c[3],idade:+c[4],o:+c[5],num:+c[6]||undefined,pot:+c[7],fac:c[8]},v=dono.get(b);if(v)delete G.ps[v.id];
+   const p=novoJog(x.pos,x.o,x.idade,-2);veste(p,x);p.t=-2;p.num=0;p.exp=0;p.sc=0;p.eo=Math.round(gau(0,4));p.ep=Math.round(gau(0,6));p.proj=ids.length+1;ids.push(p.id)});
+  // vaga de calouro não pode sobrar com jogador inventado
+  for(const p of Object.values(G.ps))if(p.t>=0&&!p.bk)delete G.ps[p.id];
+  G.dc={ano:prim,ids};G.dr={seq,k:0,f:[]};G.ts.forEach(t=>ordAuto(t));mexeu();G.ts.forEach(acertaFolha)}
+ else{geraDraft();G.ordD=[...G.ord0].reverse();iniciaDraft()}
+ mexeu();defineMeta();G.ofPat=[];
+ noticia(`Chegou o draft de ${prim}`,'Antes do primeiro jogo, os 32 times escolhem os calouros.','liga');msg('Olheiros',`O draft de ${prim} abre a sua carreira`,'Você tem 30 pontos para observar calouros antes de escolher. Depois do draft, feche o elenco em 53 e comece a temporada.')}
 // salários somam o valor de mercado do elenco, dentro do teto
 function acertaFolha(t){const es=elenco(t.i);const mc=es.reduce((s,p)=>s+salMerc(p),0);let f=folha(t.i),alvo=cl(mc*(.93+R()*.14),G.teto*.6,G.teto*(.9+R()*.05));for(let k=0;k<6&&Math.abs(f-alvo)>4;k++){const q=(alvo-53)/(f-53);es.forEach(p=>p.sal=Math.max(1,Math.round((1+(p.sal-1)*q)*10)/10));f=folha(t.i)}}
 function novoStaff(k,q){q=Math.round(q);return{n:novoNome(),q,sal:Math.round(Math.pow(Math.max(1,q-40)/20,1.8)*1.5*10)/10+.4}}
@@ -231,8 +244,8 @@ function msg(de,t,x,ac){G.inbox.unshift({id:R().toString(36).slice(2),de,t,x,ac,
 function podeAssinar(i,sal){return espaco(i)>=sal&&(elenco(i).length<53||G.fase==='off')}
 function dispensa(p){const t=T(p.t);const m=p.anos>1?Math.round(p.sal*.4*10)/10:Math.round(p.sal*.15*10)/10;t.morto=Math.round(((t.morto||0)+m)*10)/10;p.t=-1;p.lst=0;p.anos=0;mexeu();return m}
 // antes da virada de contratos, renovações contam no teto do ano seguinte
-const antesVirada=()=>!(G.fase==='off'&&['fa','draft','camp'].includes(G.et));
-const viraAno=()=>G.fase==='off'&&['balanco','renov'].includes(G.et);
+const antesVirada=()=>!(G.fase==='off'&&(virou()||G.et==='camp'));
+const viraAno=()=>G.fase==='off'&&antesVirada();
 function tetoLivre(p){if(G.op.semTeto)return 999;const m=p.t===G.eu;if(viraAno())return Math.round((G.teto*1.055-elenco(G.eu).filter(x=>x!==p&&x.anos>1).reduce((s,x)=>s+x.sal,0))*10)/10;return Math.round((espaco(G.eu)+(m?p.sal:0))*10)/10}
 function pedida(p,i=G.eu){const b=salMerc(p),t=T(i);const x=1.04-(t.rep-70)*.0022-(pct(t)>.6?.03:0)+(p.t===i&&p.mor<45?.12:0);return Math.max(1,Math.round(b*x*10)/10)}
 function contrata(p,i,sal,anos){p.t=i;p.sal=sal;p.anos=anos;p.mor=72;p.lst=0;numera(p);acertaDep(T(i));mexeu()}
@@ -270,24 +283,28 @@ function geraDraft(){const ano=G.ano+1;Object.values(G.ps).forEach(p=>{if(p.t===
  for(let k=0;k<262;k++){const pos=wpick(PK,w);const q=Math.pow(k/262,.55);let o=gau(76-q*21,2.6);if(pos==='K'||pos==='P')o+=4;const p=novoJog(pos,cl(o,46,82),pick([21,21,22,22,22,23,23]),-2);p.pot=cl(Math.round(p.o+Math.max(1,gau(14-q*6,4.5))),p.o+1,99);p.eo=Math.round(gau(0,4));p.ep=Math.round(gau(0,6));p.sc=0;L.push(p)}
  L.sort((a,b)=>notaDr(b)-notaDr(a));L.forEach((p,i)=>{p.proj=i+1;p.num=0});G.dc={ano,ids:L.map(p=>p.id)}}
 const notaDr=p=>valor({...p,o:p.o+(p.eo||0)*.6,pot:p.pot+(p.ep||0)*.6,sal:1,anos:4});
-function faixa(p,k){const err=[7,4,2,0][p.sc||0],v=(k?p.pot:p.o)+Math.round((k?p.ep:p.eo)*[1,.5,.2,0][p.sc||0]);return err?[Math.max(40,v-err),Math.min(99,v+err)]:[v,v]}
+function faixa(p,k){const err=[7,4,2,0][p.sc||0],m=[1,.5,.2,0][p.sc||0],g=cl(p.o+Math.round((p.eo||0)*m),40+err,99-err);if(!k)return err?[g-err,g+err]:[p.o,p.o];const v=cl(p.pot+Math.round((p.ep||0)*m),g,99-err);return err?[v-err,v+err]:[p.pot,p.pot]}
 function iniciaDraft(){const a=G.ano+1;const seq=[];for(let r=1;r<=7;r++)for(const t of G.ordD){const x=G.picks[a].find(q=>q.r===r&&q.o===t);seq.push({r,o:t,d:x.d})}G.dr={seq,k:0,f:[]}}
-function escolhe(p,i,r,n){p.t=i;p.cal=G.ano+1;p.dr={ano:G.ano+1,r,n};p.anos=4;p.sal=Math.max(1,Math.round((r===1?9.2-Math.min(n,32)*.18:r===2?2.3:r===3?1.6:1.1)*(G.teto/TETO0)*10)/10);p.exp=0;p.mor=80;numera(p);G.dr.f.push({n,r,t:i,p:p.id});}
+function escolhe(p,i,r,n){p.t=i;p.cal=G.ano+1;p.dr={ano:G.ano+1,r,n};p.anos=virou()?4:5;p.sal=Math.max(1,Math.round((r===1?9.2-Math.min(n,32)*.18:r===2?2.3:r===3?1.6:1.1)*(G.teto/TETO0)*10)/10);p.exp=0;p.mor=80;numera(p);G.dr.f.push({n,r,t:i,p:p.id});}
 function iaEscolhe(i){const D=G.dc.ids.map(Pj).filter(p=>p&&p.t===-2);let b=null,bv=-1;for(const p of D.slice(0,40)){const q=nec(i,p.pos);let v=notaDr(p)*(1+cl((74-q.p)*.03,-.45,.5))*(.92+R()*.16);if(p.pos==='QB'&&q.b>80)v*=.25;if(v>bv){bv=v;b=p}}return b}
 function draftPasso(){const d=G.dr,x=d.seq[d.k];if(!x)return null;const p=iaEscolhe(x.d);escolhe(p,x.d,x.r,d.k+1);d.k++;return p}
 // ---- intertemporada ----
-const ETAPAS=[['balanco','Balanço'],['renov','Renovações'],['fa','Agentes livres'],['draft','Draft'],['camp','Treinos e cortes']];
+const ETAPAS=[['balanco','Balanço'],['draft','Draft'],['renov','Renovações'],['fa','Agentes livres'],['camp','Treinos e cortes']];
+// contratos já viraram nesta intertemporada? (G.mov só existe depois disso)
+const virou=()=>!!G.pre||Array.isArray(G.mov);
+function aoCamp(){G.et='camp';if(G.pre)G.evo=[];else treinos();for(const t of G.ts)if(t.i!==G.eu)completa(t.i)}
 function avancaEtapa(){
- if(G.et==='balanco'){G.et='renov';G.aposent=[];for(const p of Object.values(G.ps)){if(p.t===-2)continue;const x=p.idade-POS[p.pos].d;if(x>=1&&R()<.13*x+(p.t===-1?.35:0)){G.aposent.push({n:p.n,pos:p.pos,t:p.t,o:p.o});delete G.ps[p.id]}}G.ts.forEach(t=>acertaDep(t));mexeu()}
+ if(G.et==='balanco'){G.aposent=[];for(const p of Object.values(G.ps)){if(p.t===-2)continue;const x=p.idade-POS[p.pos].d;if(x>=1&&R()<.13*x+(p.t===-1?.35:0)){G.aposent.push({n:p.n,pos:p.pos,t:p.t,o:p.o});delete G.ps[p.id]}}G.ts.forEach(t=>acertaDep(t));mexeu();G.et='draft';iniciaDraft()}
+ else if(G.et==='draft'){while(G.dr.k<G.dr.seq.length)draftPasso();G.dc.ids.forEach(id=>{const p=Pj(id);if(p&&p.t===-2){p.t=-1;p.cal=G.ano+1;p.anos=0}});G.dfeito=G.ano;if(virou())aoCamp();else G.et='renov'}
  else if(G.et==='renov'){for(const p of Object.values(G.ps)){if(p.t<0)continue;p.anos--;if(p.anos<=0){if(p.t!==G.eu){const sal=pedida(p,p.t);const L=nec(p.t,p.pos);if(p.o>=L.p-1&&p.o>63&&R()<.68&&folha(p.t)+sal-p.sal<G.teto*.94){p.sal=sal;p.anos=ri(1,4);continue}}else if(p.auto){}
     p.de=p.t;p.t=-1;p.anos=0}}
   G.teto=Math.round(G.teto*1.055);G.ts.forEach(t=>{t.morto=0;acertaDep(t);
    if(t.i!==G.eu){let g=0;while(espaco(t.i)<8&&g++<14){const p=elenco(t.i).filter(p=>p.sal>2).sort((a,b)=>(salMerc(a)-a.sal)-(salMerc(b)-b.sal))[0];if(!p)break;p.t=-1;p.anos=0;mexeu()}}});
   G.et='fa';G.dia=1;G.mov=[];mexeu()}
- else if(G.et==='fa'){diaFA();if(G.dia<5){G.dia++}else{G.et='draft';iniciaDraft()}}
- else if(G.et==='draft'){while(G.dr.k<G.dr.seq.length)draftPasso();G.dc.ids.forEach(id=>{const p=Pj(id);if(p&&p.t===-2){p.t=-1;p.cal=G.ano+1;p.anos=0}});G.et='camp';treinos();for(const t of G.ts)if(t.i!==G.eu)completa(t.i)}
+ // carreiras salvas na ordem antiga chegam aqui sem ter feito o draft
+ else if(G.et==='fa'){diaFA();if(G.dia<5)G.dia++;else if(G.dfeito!==G.ano){G.et='draft';iniciaDraft()}else aoCamp()}
  else if(G.et==='camp'){const L=elenco(G.eu).length;if(L>53)return'Corte o elenco para 53 jogadores antes de começar a temporada.';if(espaco(G.eu)<0)return'A folha está acima do teto salarial.';completa(G.eu,false);
-  G.ano++;delete G.picks[G.ano];novosPicks(G.ano+2);if(!G.picks[G.ano+1])novosPicks(G.ano+1);const fas=Object.values(G.ps).filter(p=>p.t===-1).sort((a,b)=>b.o-a.o);const cnt={};fas.forEach((p,i)=>{cnt[p.pos]=(cnt[p.pos]||0)+1;if(i>260&&cnt[p.pos]>6)delete G.ps[p.id]});
+  G.ano++;G.pre=0;delete G.picks[G.ano];novosPicks(G.ano+2);if(!G.picks[G.ano+1])novosPicks(G.ano+1);const fas=Object.values(G.ps).filter(p=>p.t===-1).sort((a,b)=>b.o-a.o);const cnt={};fas.forEach((p,i)=>{cnt[p.pos]=(cnt[p.pos]||0)+1;if(i>260&&cnt[p.pos]>6)delete G.ps[p.id]});
   G.ts.forEach(t=>{t.fc=forcaT(t.i).tot;if(t.i!==G.eu){for(const k in t.staff)if(R()<.25)t.staff[k]=novoStaff(k,cl(gau(68,9),45,95));if(t.caixa>90&&R()<.4){const k=pick(Object.keys(OBRAS));if(t.obra[k]<6){t.obra[k]++;t.caixa-=40}}}});G.dr=null;G.prop=[];G.mov=null;G.evo=null;G.convites=[];abreTemporada()}
  autosave()}
 function diaFA(){const L=Object.values(G.ps).filter(p=>p.t===-1&&p.o>=64).sort((a,b)=>b.o-a.o);const n=[26,34,44,60,80][G.dia-1];let c=0;for(const p of L){if(c>=n)break;const C=G.ts.filter(t=>t.i!==G.eu&&elenco(t.i).length<62&&espaco(t.i)>pedida(p,t.i)+4).map(t=>({t,x:p.o-nec(t.i,p.pos).p+R()*7+(elenco(t.i).filter(q=>q.pos===p.pos).length<POS[p.pos].k?5:-4)})).sort((a,b)=>b.x-a.x)[0];if(C&&C.x>0){const s=pedida(p,C.t.i);contrata(p,C.t.i,s,ri(1,4));G.mov.unshift({n:p.n,pos:p.pos,o:p.o,de:p.de??-1,p:C.t.i,s});c++}}G.mov=G.mov.slice(0,120)}
@@ -299,7 +316,7 @@ function treinos(){G.evo=[];const aj=cl(((G.m0||69)-mediaLiga())*.55,-2,1);for(c
 let _sv=null,slotAtual=1;const DBN='quarta-descida';let _mem={};
 function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
 async function dbOp(m,f){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('s',m),q=f(t.objectStore('s'));t.oncomplete=()=>{d.close();ok(q&&q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}
-const meta=()=>({t:G.eu,ano:G.ano,sem:G.sem,fase:G.fase,et:G.et,n:G.tec.n,q:Date.now(),r:`${meu().v}-${meu().d}`});
+const meta=()=>({t:G.eu,ano:G.ano+(G.pre?1:0),pre:G.pre?1:0,sem:G.sem,fase:G.fase,et:G.et,n:G.tec.n,q:Date.now(),r:`${meu().v}-${meu().d}`});
 let estadoSave='';
 async function salva(slot=slotAtual){const cp=JSON.stringify(G),m=meta();try{await dbOp('readwrite',s=>{s.put(cp,'g'+slot);return s.put(m,'m'+slot)});estadoSave='ok';return true}catch(e){_mem['g'+slot]=cp;_mem['m'+slot]=m;estadoSave='mem';return false}}
 async function lista(){const o={};for(let i=1;i<=6;i++){try{o[i]=await dbOp('readonly',s=>s.get('m'+i))||_mem['m'+i]}catch(e){o[i]=_mem['m'+i]}}return o}

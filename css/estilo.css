@@ -98,3 +98,5 @@ dialog{border:0;border-radius:8px;padding:0;background:var(--sheet);color:var(--
 .fq{display:grid;grid-template-columns:30px minmax(0,1fr) 26px;gap:10px;align-items:center;padding:5px 6px;border-radius:4px}.fq>b{font:700 24px/1 var(--disp);text-align:right}.fq.eu{background:color-mix(in srgb,var(--flag) 26%,transparent)}.fq .bar{margin-top:3px}
 .rn{display:grid;grid-template-columns:minmax(0,1.15fr) 92px minmax(0,1.35fr);gap:6px 18px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}.rn:last-child{border:0}.rv{font:700 28px/1 var(--disp);text-align:right}.rn.caiu{background:color-mix(in srgb,var(--flag) 24%,transparent);border-radius:4px}.bar i.ou{background:var(--flag)}
 @media(max-width:560px){.duelo{min-height:356px}.nt{font-size:23px}.rn{grid-template-columns:minmax(0,1fr) auto}.rn>div:last-child{grid-column:1/-1}}
+[hidden]{display:none!important}.feed p .ch{display:inline-block;color:#111;font-size:15px}
+.duelo .hm{filter:drop-shadow(0 9px 0 rgb(0 0 0/.3))}.duelo .esc{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 8px 0 rgb(0 0 0/.3))}

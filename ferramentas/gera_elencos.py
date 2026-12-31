@@ -140,3 +140,19 @@ with open(os.path.join(AQUI, '..', 'js', 'carreiras.js'), 'w', encoding='utf-8')
     f.write(f'// Números reais de carreira até {ANO - 1}, só temporada regular, por ferramentas/gera_elencos.py (dados abertos do nflverse).\n// nome|posição|universidade;jardas passadas;TDs de passe;jardas corridas;TDs corridos;recepções;jardas recebidas;TDs recebidos;sacks;interceptações;field goals\n')
     f.write('const CARREIRAS=`' + '\n'.join(sai).replace('`', '’') + '`;\n')
 print(len(sai), 'carreiras')
+
+# ---- draft do ano: calouros reais na ordem em que saíram, para a carreira começar por ele ----
+dp = le('draft_picks/draft_picks.csv'); dp = dp[dp.season == ANO].sort_values('pick')
+SG = {'KAN': 'KC', 'GNB': 'GB', 'LVR': 'LV', 'NWE': 'NE', 'NOR': 'NO', 'SFO': 'SF', 'TAM': 'TB'}
+dl, usados = [], set()
+def ficha(r): return ';'.join(str(x) for x in (r.n.replace(';', ' '), r.pos, r.idade, r.o, r.num or '', r.pot, r.fac.replace(';', ' ')))
+for _, e in dp.iterrows():
+    r = Q.loc[e.gsis_id] if e.gsis_id in Q.index else None
+    if r is not None: usados.add(e.gsis_id)
+    dl.append(f"{e['round']};{SG.get(e.team, e.team)};" + (ficha(r) if r is not None else ''))
+for i, r in Q[(Q.exp == 0) & ~Q.index.isin(usados)].sort_values('o', ascending=False).iterrows():
+    if (r.n, r.pos, r.fac) in naLista: dl.append(';;' + ficha(r))
+with open(os.path.join(AQUI, '..', 'js', 'draft.js'), 'w', encoding='utf-8') as f:
+    f.write(f'// Draft de {ANO} na ordem real, por ferramentas/gera_elencos.py (dados abertos do nflverse).\n// rodada;time que escolheu;nome;posição;idade;geral;número;potencial;universidade. No fim, os calouros que não foram escolhidos.\n')
+    f.write(f'const DRAFT_ANO={ANO};\nconst DRAFT_REAL=`' + '\n'.join(dl).replace('`', '’') + '`;\n')
+print(len(dl), 'calouros,', len(dp), 'escolhas,', sum(1 for x in dl if x.count(';') < 5), 'sem ficha')
