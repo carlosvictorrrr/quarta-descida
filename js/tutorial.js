@@ -26,6 +26,9 @@ const passosCarreira = () => [
   { v: 'guia', s: 'main', t: 'Guia', x: 'Ficou em dúvida? O Guia explica as regras do futebol americano, cada posição, cada jogada e todos os números do jogo.' },
   { v: 'painel', t: 'Agora é com você', av: 1, x: G.fase === 'off' && G.et === 'draft' ? 'Seu primeiro passo é o draft. Toque em Começar o draft quando estiver pronto. As escolhas dos outros times passam sozinhas na tela. Quando chegar a sua vez, escolha o seu calouro.' : 'Toque em Jogar para a sua primeira partida. Lá dentro eu explico o campo e os comandos.' },
 ];
+// começo curto: o resto aparece como dica na primeira visita a cada tela
+const passosInicio = () => { const T_ = passosCarreira(), acha = t => T_.find(p => p.t === t); return [T_[0], acha('Campanha, teto e caixa'), acha('O botão que move o jogo'), acha('Painel'),
+  { v: 'painel', s: getComputedStyle($('.barra')).display === 'none' ? '.nav .in' : '.barra', t: 'O menu', x: 'São cinco grupos: Início, Time, Liga, Mercado e Clube. Na primeira vez que você abrir cada tela, uma dica curta explica o que há nela. O Guia responde o resto.' }, T_[T_.length - 1]]; };
 const passosJogo = () => [
   { s: '#mpl', t: 'Placar', x: 'A bolinha amarela mostra quem está com a bola. Embaixo do relógio fica a situação: 3ª e 4 quer dizer terceira tentativa, faltando 4 jardas para renovar.' },
   { s: '#mch', t: 'Chance de vitória', x: 'A barra anda a cada jogada. Quanto mais da cor do seu time, mais perto você está de vencer.' },
@@ -47,13 +50,14 @@ function passoTut() {
 }
 function luzTut(rola) {
   if (!TU) return; const p = TU.L[TU.k], l = $('#tut .luz'), e = p.s && document.querySelector(p.s), h = $('#tut .tc').offsetHeight + 24, topo = 8;
-  if (!e) { l.style.cssText = 'left:50%;top:40%;width:0;height:0'; $('#tut').classList.add('meio'); return; } $('#tut').classList.remove('meio');
+  if (!e) { l.style.cssText = 'left:50%;top:40%;width:0;height:0'; $('#tut').classList.add('meio'); $('#tut').classList.remove('alto'); return; } $('#tut').classList.remove('meio');
+  const baixo = e.closest('.barra'); $('#tut').classList.toggle('alto', !!baixo); if (baixo) { const q = e.getBoundingClientRect(); l.style.cssText = `left:${q.left + 3}px;top:${q.top - 4}px;width:${q.width - 6}px;height:${q.height + 1}px`; return; }
   const nav = e.closest('.topo') || P ? 0 : 56; if (rola) { const r0 = e.getBoundingClientRect(); scrollTo(0, e.closest('.topo') ? 0 : Math.max(0, scrollY + r0.top - nav - 16)); }
   const r = e.getBoundingClientRect(), y0 = Math.max(topo, r.top - 6), alto = Math.max(40, Math.min(r.bottom + 6, innerHeight - h) - y0), x0 = Math.max(4, r.left - 6);
   l.style.cssText = `left:${x0}px;top:${y0}px;width:${Math.min(innerWidth - 4, r.right + 6) - x0}px;height:${alto}px`;
 }
 function fechaTut() { const f = TU && TU.fim; const d = $('#tut'); if (d) d.remove(); app().inert = false; TU = null; if (f) f(); }
-function tutCarreira() { tutorial(passosCarreira(), () => { G.tut = { ...(G.tut || { jogo: 1 }), ini: 1 }; salva(); if (!P) vai('painel'); }); }
+function tutCarreira(tudo) { tutorial(tudo ? passosCarreira() : passosInicio(), () => { G.tut = { ...(G.tut || { jogo: 1 }), ini: 1 }; salva(); if (!P) vai('painel'); }); }
 function tutJogo() { if (!P) return; P.pausa = 1; pCtl(); tutorial(passosJogo(), () => { G.tut = { ...(G.tut || { ini: 1 }), jogo: 1 }; autosave(); if (P) { P.pausa = 0; pCtl(); if (!P.esp) pAcao(); scrollTo(0, 0); } }); }
 addEventListener('resize', () => luzTut(false)); addEventListener('scroll', () => luzTut(false), { passive: true });
 document.addEventListener('keydown', e => { if (!TU) return; if (e.key === 'Escape') { e.preventDefault(); fechaTut(); } else if (e.key === 'ArrowRight') AC.tutvai(); else if (e.key === 'ArrowLeft') AC.tutvolta(); else if (e.key === 'Tab') { const L = [...document.querySelectorAll('#tut button')], i = L.indexOf(document.activeElement); e.preventDefault(); L[(i + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); } });
@@ -62,7 +66,7 @@ document.addEventListener('keydown', e => { if (!TU) return; if (e.key === 'Esca
 const GPOS = { QB: 'Comanda o ataque. Recebe a bola, lança ou entrega para a corrida. É a posição que mais pesa no resultado.', RB: 'Corre com a bola e também recebe passes curtos.', WR: 'Corre rotas e recebe os passes. Velocidade abre jogadas longas.', TE: 'Meio recebedor, meio bloqueador.', OT: 'Protege o quarterback pelas pontas da linha.', OG: 'Abre espaço para a corrida pelo meio.', C: 'Começa cada jogada passando a bola para o quarterback e bloqueia.', EDGE: 'Ataca o quarterback pelas pontas. Faz a maioria dos sacks.', DT: 'Segura a corrida no meio e pressiona por dentro.', LB: 'Fica atrás da linha: derruba corredores e cobre passes curtos.', CB: 'Marca os recebedores e tenta desviar ou interceptar.', S: 'Última linha da defesa. Evita as jogadas longas.', K: 'Chuta field goals e pontos extras.', P: 'Chuta a bola para longe quando o ataque desiste.' };
 function vGuia() {
   const it = L => `<dl class="gd">${L.map(([a, x]) => `<div><dt>${a}</dt><dd>${x}</dd></div>`).join('')}</dl>`, sc = (t, h, ab) => `<details class="p gu" ${ab ? 'open' : ''}><summary><h3>${t}</h3></summary>${h}</details>`;
-  return `<section class="p"><div class="cab"><div><h2>Guia</h2><p class="mu">Tudo que aparece no jogo, explicado. Toque num assunto para abrir.</p></div><div class="li">${b('tutcarreira', 'Rever tutorial', '', 'go')}</div></div></section>
+  return `<section class="p"><div class="cab"><div><h2>Guia</h2><p class="mu">Tudo que aparece no jogo, explicado. Toque num assunto para abrir.</p></div><div class="li">${b('tutcarreira', 'Tour completo', '', 'go')}${dicasOn() ? '' : b('dicason', 'Ligar as dicas')}</div></div></section>
   ${sc('Futebol americano em um minuto', it([['Descidas', 'O ataque tem quatro tentativas, as descidas, para avançar 10 jardas. Se consegue, ganha mais quatro. Uma jarda tem 91 centímetros.'], ['Quarta descida', 'É a última tentativa. Dá para arriscar, chutar o field goal ou devolver a bola longe com um punt.'], ['Touchdown', 'Levar a bola até a área pintada vale 6 pontos. Depois vem o ponto extra, que vale 1 no chute ou 2 se for jogada.'], ['Field goal', 'Chutar a bola entre as traves vale 3 pontos.'], ['Safety', 'Derrubar o adversário dentro da área dele vale 2 pontos e a posse.'], ['Perda de bola', 'Interceptação é o passe pego pela defesa. Fumble é a bola que cai da mão e o outro time recupera.'], ['Tempo de jogo', 'Quatro quartos de 15 minutos. O relógio para em passes incompletos e pedidos de tempo, três por metade.']]), 1)}
   ${sc('Posições', it(PK.map(p => [`${chip(p)} ${POS[p].n}`, `${GPOS[p]} <span class="mu">Conta mais: ${[...POS[p].at].sort((a, z) => z[1] - a[1]).slice(0, 2).map(a => a[0].toLowerCase()).join(' e ')}.</span>`])))}
   ${sc('Números do jogador', it([['Geral', 'O nível atual, de 40 a 99. Titular bom passa de 75, estrela passa de 85.'], ['Potencial', 'Até onde ele pode chegar. Jovens crescem na intertemporada, mais rápido se jogam e se o centro de treinamento é bom.'], ['Energia', 'Cai a cada partida e volta na semana. Abaixo de 70 o rendimento sofre.'], ['Moral', 'Sobe com vitórias e tempo em campo. Muito baixa, ele reclama e pede mais para renovar.'], ['Nota', 'O desempenho na partida, de 0 a 10. A tabela mostra a média.'], ['Valor de troca', 'Quanto os outros times pagam por ele. Junta nível, idade, posição e contrato.'], ['Queda', 'Depois de certa idade o nível cai. Corredores caem cedo, por volta dos 28. Quarterbacks aguentam até uns 36.']]))}
@@ -83,8 +87,8 @@ function vGuia() {
   ${sc('Calendário do ano', it([['Antes da temporada', 'Draft, renovações, agentes livres e cortes. Na primeira temporada, só draft e cortes.'], ['Temporada regular', '17 jogos em 18 semanas, com uma folga.'], ['Playoffs', 'Sete times por conferência. Perdeu, está fora. O último jogo é o Super Bowl.']]))}`;
 }
 function acoesTutorial() {
-  VIEWS.guia = vGuia; NAV.push(['guia', 'Guia']);
-  Object.assign(AC, { tutvai() { if (!TU) return; if (TU.k >= TU.L.length - 1) return fechaTut(); TU.k++; passoTut(); }, tutvolta() { if (TU && TU.k) { TU.k--; passoTut(); } }, tutfim: fechaTut, tutcarreira: tutCarreira, tutjogo: tutJogo,
+  VIEWS.guia = vGuia;
+  Object.assign(AC, { tutvai() { if (!TU) return; if (TU.k >= TU.L.length - 1) return fechaTut(); TU.k++; passoTut(); }, tutvolta() { if (TU && TU.k) { TU.k--; passoTut(); } }, tutfim: fechaTut, tutcarreira: () => tutCarreira(true), tutjogo: tutJogo,
     nset(x) { const [k, v] = x.split('|'); N[k] = v; if (k === 'modoC') N.t = null; const y = scrollY; novo().then(() => { scrollTo(0, y); const e = [...document.querySelectorAll('[data-a=nset]')].find(e => e.dataset.x === x); if (e) e.focus({ preventScroll: true }); }); },
     perfil(x) { G.tec.gen = x; muda(); } });
   Object.assign(CH, { tnome(e) { const n = limpaTexto(e.value.trim()).slice(0, 30); if (!n) return render(); const v = G.tec.n; G.tec.n = n; if (meu().coach.n === v) meu().coach.n = n; G.ts.forEach(t => t.hist.forEach(h => { if (h.tec === v && G.tec.h.some(q => q.ano === h.ano && q.t === t.i)) h.tec = n; })); muda(); aviso('Nome atualizado.'); } });
