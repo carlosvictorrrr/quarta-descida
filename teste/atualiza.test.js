@@ -12,7 +12,7 @@ const campo = (l, k, v) => { const c = l.split(';'); c[k] = v; return c.join(';'
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(), er = [];
   const abre = async () => { const p = await (await b.newContext({ viewport: { width: 1200, height: 900 }, ignoreHTTPSErrors: true })).newPage(); p.on('pageerror', e => er.push(e.stack)); p.on('console', m => m.type() === 'error' && er.push(m.text())); await p.goto(url); await p.waitForSelector('.ini h1'); return p; };
-  const cria = (p, t, lista) => p.evaluate(async ([t, lista]) => { N.t = t; N.lista = lista; N.draft = false; await cria(); await salva(); }, [t, lista]);
+  const cria = (p, t, lista) => p.evaluate(async ([t, lista]) => { N.t = t; N.lista = lista; N.draft = false; N.tut = false; await cria(); await salva(); }, [t, lista]);
   const volta = async p => { await p.evaluate(() => salva()); await p.reload(); await p.waitForSelector('[data-a=carregar]'); await p.click('[data-a=carregar]'); await p.waitForSelector('.topo'); await p.waitForTimeout(150); };
 
   // 1. carreira com elencos reais, três rodadas jogadas, uma troca e uma edição feitas pela pessoa

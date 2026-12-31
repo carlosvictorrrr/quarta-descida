@@ -92,7 +92,7 @@ async function trazReais() {
 
 // ---- quando conferir ----
 let _conf = 0;
-async function abriuCarreira() { const m = await atualizaSave(); render(1); if (!G.lista) perguntaReais(); return m; }
+async function abriuCarreira() { const m = await atualizaSave(); render(1); if (!G.lista) perguntaReais(); else if (G.tut && !G.tut.ini) tutCarreira(); return m; }
 // procura novidades com a página aberta: ao voltar para a aba e ao terminar uma partida
 async function procura(agora) {
   if (!agora && Date.now() - _conf < 120000) return; _conf = Date.now(); if (await baixaNuvem()) aplicaNuvem();

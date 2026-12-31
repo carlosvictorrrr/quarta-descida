@@ -63,12 +63,12 @@ function mudaTime(i, m) { const s = siglaDe(i), t = LOC.times[s] = { ...LOC.time
 
 // força de cada time segundo a lista de jogadores, na mesma escala usada na escolha do time
 let _forca = null;
-function forcasLista(L) {
+function forcasLista(L, cru) {
   const g = {}; L.forEach(x => { if (x.t >= 0) (g[x.t + x.pos] = g[x.t + x.pos] || []).push(x.o); });
   const P = { QB: 6, WR: 4, OT: 2.6, OG: 1.8, C: .9, RB: 1.6, TE: 1.8, EDGE: 4, DT: 3.2, LB: 3.2, CB: 4.2, S: 3.2, K: .5, P: .5 };
   const v = TORIG.map((_, i) => { let s = 0, w = 0; for (const p in P) { const q = (g[i + p] || []).sort((a, b) => b - a).slice(0, POS[p].st); while (q.length < POS[p].st) q.push(58); s += P[p] * q.reduce((a, b) => a + b, 0) / q.length; w += P[p]; } return s / w; });
   const m = v.reduce((a, b) => a + b, 0) / 32, d = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / 32) || 1;
-  return v.map(x => Math.round(cl(77 + (x - m) / d * 5, 64, 90)));
+  if (cru) return v; return v.map(x => Math.round(cl(77 + (x - m) / d * 5, 64, 90)));
 }
 const forcasReais = () => _forca || (_forca = forcasLista(lerBase(listaBase()).out));
 
