@@ -1,5 +1,5 @@
 // Sincronização das carreiras entre aparelhos. Tudo sai daqui cifrado com o código do jogador.
-const SINC_URL = '';   // endereço do servidor (servidor/sinc.js); vazio, a opção não aparece
+const SINC_URL = 'https://sinc.quarta-descida.workers.dev';   // endereço do servidor (servidor/sinc.js); vazio, a opção não aparece
 let SN = { cod: '', b: {}, mortos: [] }, SNK = null, SNE = { q: 0, erro: '', vai: false, vaga: 0 }, SNT = 0, SN0 = 0, SNF = null, SNC = [];
 const ALF = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', podeSinc = () => !!SINC_URL && !naClaude() && !!(window.crypto && crypto.subtle && window.CompressionStream), sincOn = () => podeSinc() && !!SN.cod;
 const digito = s => ALF[[...s].reduce((a, c, i) => (a + ALF.indexOf(c) * (i * 2 + 3)) % 31, 7)];

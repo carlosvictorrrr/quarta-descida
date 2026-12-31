@@ -49,3 +49,7 @@ Os testes de tela (`tela`, `partida`, `temporada` e `nuvem`) usam Playwright.
 ## Aviso
 
 Projeto independente, sem vínculo com a NFL, seus times ou jogadores. Nomes servem só para identificação. Quem envia logos responde pelo direito de usá-las.
+
+## Sincronização entre aparelhos
+
+`servidor/sinc.js` é um Cloudflare Worker (`sinc`) ligado ao banco D1 `quarta-descida-saves` pelo nome `DB`; as tabelas estão em `servidor/tabelas.sql`. O endereço fica em `SINC_URL`, em `js/sinc.js`. As carreiras saem do aparelho cifradas com o código do jogador. O teste `teste/sinc.test.js` roda o servidor localmente com o miniflare 3.
