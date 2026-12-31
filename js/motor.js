@@ -24,7 +24,7 @@ class Partida{
   this.pos=R()<.5?0:1;this.recebe2=1-this.pos;this.chuta=1-this.pos;this.down=1;this.dist=10;this.yl=30;
   this.mom=0;this.log=[];this.pts=[];this.ps={};this.lesoes=[];this.fora=new Set();this.over=false;this.ot=0;this.otn=0;this.two=[false,false];
   this.st=[0,1].map(()=>({pl:0,py:0,ry:0,fd:0,t3:0,c3:0,t4:0,c4:0,to:0,sk:0,pen:0,pj:0,pos:0}));
-  this.grito=[null,null];this.elap=0;this.feitas=[new Set(),new Set()];this.tend=[{r:0,n:0},{r:0,n:0}];
+  this.grito=[null,null];this.ex=[];this.elap=0;this.feitas=[new Set(),new Set()];this.tend=[{r:0,n:0},{r:0,n:0}];
   this.calc();
  }
  disp(i,pos){return this.L[i].dep[pos].filter(p=>!this.fora.has(p.id)&&!(p.inj>0))}
@@ -105,6 +105,7 @@ class Partida{
  passo(dec={}){
   if(this.over)return null;
   if(this.q<=4)this.aplicaOrdens();
+  if(this.ex.length)this.ex=this.ex.filter(x=>--x.n>0);
   for(const i of[0,1])if(this.grito[i]&&--this.grito[i].n<=0)this.grito[i]=null;
   if(this.fase==='kick')return this.kickoff(dec);
   if(this.fase==='pat')return this.pat(dec.pat);
@@ -118,7 +119,7 @@ class Partida{
   return this.joga(j,df);
  }
  fgAgora(){const d=this.dif(),f=100-this.yl+17,alc=this.un[this.pos].k.a[1]*.34+27.5;return f<=alc&&this.clk<(this.q===2?11:7)&&(this.q===2||(this.q>=4&&d<=0&&d>=-3))}
- bon(i,k){const g=this.grito[i];return (g?(g[k]||0):0)+(this.L[i].hab||0)}
+ bon(i,k){const g=this.grito[i];let v=(g?(g[k]||0):0)+(this.L[i].hab||0);for(const x of this.ex)if(x.i===i)v+=x[k]||0;return v}
  adv(){return (this.pos?-1:1)*(1.1+this.mom*1.4)*(this.op.neutro?.25:1)}
  corrida(ext,df,qb){
   const o=this.pos,A=this.un[o],D=this.un[1-o],T=this.L[o].tat,E=T.of;

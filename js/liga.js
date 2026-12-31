@@ -155,7 +155,7 @@ const desemp=(a,b)=>b.p-a.p||((b.h2h[a.i]||0)-(a.h2h[b.i]||0))/2||b.dp-a.dp||b.c
 const desConf=(a,b)=>b.p-a.p||((b.h2h[a.i]||0)-(a.h2h[b.i]||0))/2||b.cp-a.cp||(b.pp-b.pc)-(a.pp-a.pc)||a.i-b.i;
 function tabela(){const S=resumo(),o={};for(const c of CONFS){o[c]={};const lid=[];for(const d of DIVS){o[c][d]=S.filter(x=>x.t.conf===c&&x.t.div===d).sort(desemp);lid.push(o[c][d][0])}
   lid.sort(desConf);const rest=S.filter(x=>x.t.conf===c&&!lid.includes(x)).sort(desConf);o[c].seeds=[...lid,...rest]}return o}
-function simula(j,aoVivo){const p=new Partida(lado(j.h),lado(j.a),{...j.cl,mata:j.s>18,neutro:j.s===22,semLesao:!G.op.les});return aoVivo?p:p.tudo()}
+function simula(j,aoVivo){const p=new Partida(lado(j.h),lado(j.a),{...j.cl,mata:j.s>18,neutro:j.s===22,semLesao:!G.op.les});if(G.jb&&(j.h===G.eu||j.a===G.eu))G.jb.forEach(x=>p.ex.push({i:j.h===G.eu?0:1,...x}));return aoVivo?p:p.tudo()}
 function grava(j,m){j.d=1;j.hs=m.sc[0];j.as=m.sc[1];j.ot=m.ot;j.pq=m.pq;j.st=m.st;j.pts=m.pts.map(x=>({i:x.i,n:x.n,txt:x.txt,q:x.q,clk:x.clk,sc:x.sc}));
  const H=T(j.h),A=T(j.a),w=venc(j),reg=j.s<=18;if(reg){if(w<0){H.e++;A.e++}else{T(w).v++;T(w===j.h?j.a:j.h).d++}}
  const L=[];for(const id in m.ps){const p=Pj(id),s=m.ps[id];if(!p)continue;const i=s.t===j.h?0:1;delete s.t;const nt=notaJogo(p,s,w===p.t);s.nt=nt;if(reg){for(const k in s)if(k!=='nt'){if(k==='fl')p.s.fl=Math.max(p.s.fl||0,s.fl);else p.s[k]=(p.s[k]||0)+s[k]}}
@@ -183,7 +183,7 @@ function fechaSemana(ms){const s=G.sem;const js=G.jogos.filter(j=>j.s===s&&!j.d)
   p.en=cl(p.en+11+t.obra.med*1.1+(t.staff.pf.q-60)*.09+(jogoDe(p.t,s)?0:16),30,100)}
  for(const t of G.ts){const x=1/18,cr=G.teto/TETO0;if(s<=18){lanca(t,'Direitos de TV',352*cr*x);lanca(t,'Loja e sócios',(14+t.mk*3.2+t.tor*.22)*x);lanca(t,'Salários',-(folha(t.i)+(t.morto||0))*x);lanca(t,'Comissão técnica',-Object.values(t.staff).reduce((a,b)=>a+b.sal,0)*x);lanca(t,'Operação',-(238*cr+Object.values(t.obra).reduce((a,b)=>a+b,0)*2.6)*x);if(t.i!==G.eu){lanca(t,'Patrocínio',(30+t.mk*4)*x);t.caixa=cl(t.caixa,15,400)}}
   if(t.i===G.eu&&G.patr&&s<=18)lanca(t,'Patrocínio',G.patr.f*x)}
- if(mj&&mj.d){const w=venc(mj),win=w===G.eu,t=meu(),k=G.tec;if(w<0){k.e++;}else win?k.v++:k.d++;
+ if(mj&&mj.d){G.jb=null;G.rouco=0;const w=venc(mj),win=w===G.eu,t=meu(),k=G.tec;if(w<0){k.e++;}else win?k.v++:k.d++;
   if(win&&G.patr&&G.patr.v)lanca(t,'Patrocínio',G.patr.v);
   const dl=w<0?0:win?(1-pv)*13+1.5:-pv*12-1;t.dir=cl(t.dir+dl*(s>18?1.4:.8),0,100);t.tor=cl(t.tor+dl*1.1,0,100);k.rep=cl(k.rep+(win?.35+(1-pv)*.7:-pv*.55),1,99);if(s>18)k.po=(k.po||0)+(win?1:0);
   if(win&&s>18)k.rep=cl(k.rep+1.5,1,99);
@@ -198,6 +198,7 @@ function fechaSemana(ms){const s=G.sem;const js=G.jogos.filter(j=>j.s===s&&!j.d)
  if(s>=8&&s<18&&G.op.dem&&meu().dir<7&&!(G.modoC==='ini'&&!G.tec.h.length))return demite('A diretoria perdeu a confiança no seu trabalho.');
  G.sem++;
  if(s===18)montaPO(19);else if(s>18&&s<22)montaPO(s+1);else if(s===22)fimTemporada();
+ if(typeof sorteiaSemana==='function')sorteiaSemana();
  mexeu();autosave();return true}
 const j2txt=j=>`Jardas totais: ${T(j.a).ab} ${j.st[1].py+j.st[1].ry}, ${T(j.h).ab} ${j.st[0].py+j.st[0].ry}.`;
 function montaPO(s){const jg=(h,a)=>{const id=G.jogos.length;G.jogos.push({id,s,h,a,cl:clima(T(h),s)})};

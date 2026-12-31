@@ -65,7 +65,7 @@ async function github(rota) {
   await p.click('[data-a=personaliza]'); await p.waitForTimeout(200); await larg(p, 'times e logos'); await p.screenshot({ path: pasta + '/n-cel.png' });
   await p.click('[data-a=pvolta]'); await p.click('[data-a=novo]'); await p.waitForSelector('.tm'); await larg(p, 'nova carreira'); await p.screenshot({ path: pasta + '/n-novo.png' });
   await p.selectOption('#nj', 'inv'); await p.waitForTimeout(150); await p.selectOption('#nj', 'reais'); await p.waitForTimeout(150);
-  await p.click('.tm[data-x="13"]'); await p.uncheck('[data-n=draft]'); await p.uncheck('[data-n=tut]'); await p.click('[data-a=cria]'); await p.waitForSelector('.duelo'); await p.waitForTimeout(300); await larg(p, 'painel'); await p.screenshot({ path: pasta + '/n-painel.png' });
+  await p.click('.tm[data-x="13"]'); await p.uncheck('[data-n=draft]'); await p.uncheck('[data-n=tut]'); await p.evaluate(() => { N.ev = false; }); await p.click('[data-a=cria]'); await p.waitForSelector('.duelo'); await p.waitForTimeout(300); await larg(p, 'painel'); await p.screenshot({ path: pasta + '/n-painel.png' });
   confere(await p.evaluate(() => meu().est === TIMES[13][7] && elenco(G.eu).some(q => q.n === 'Nome Trocado') && elenco(G.eu).some(q => q.n === 'Chris Jones')), 'carreira nova com elenco e estádio publicados');
   await p.evaluate(() => { const j = jogoDe(G.eu); if (j.h !== G.eu) [j.h, j.a] = [j.a, j.h]; G.modo = 'auto'; comeca(); }); await p.setViewportSize({ width: 1280, height: 850 }); await p.waitForTimeout(1500); await p.screenshot({ path: pasta + '/n-jogo.png' });
   // base publicada com conteúdo hostil

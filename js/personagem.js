@@ -2,7 +2,7 @@
 const MODOS_C = [['fav', 'Time favorito', 'Comande qualquer uma das 32 franquias desde o primeiro dia.'], ['ini', 'Início de carreira', 'Comece uma carreira realista como treinador iniciante', 'Comece uma carreira realista como treinadora iniciante']];
 const FRASE_INI = 'Você recebe três propostas, dos três piores times da liga. Faça um deles crescer e atraia franquias maiores.';
 // no início de carreira estas regras valem sempre e não aparecem na tela
-const REGRAS_INI = { draft: true, dem: true, les: true, semTeto: false };
+const REGRAS_INI = { draft: true, dem: true, les: true, ev: true, semTeto: false };
 const regra = k => N.modoC === 'ini' ? REGRAS_INI[k] : N[k];
 function treinador(gen, c1, c2, w = 90) {
   const a = cor(c1), z = distCor(c2, c1) > 70 ? cor(c2) : sobre(a), O = 'stroke="#15150f" stroke-width="2.4" stroke-linejoin="round"', f = gen === 'f', pele = '#b9835a', cab = '#33231a';

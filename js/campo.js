@@ -5,7 +5,7 @@ const sobre=c=>lum(cor(c))>.58?'#111111':'#ffffff';
 class Campo{
  constructor(cv,h,a,cl,kits){this.kits=kits;this.cv=cv;this.c=cv.getContext('2d');this.t=[h,a];this.cl=cl||{};if(logoDe(h.i)){const g=new Image();g.onload=()=>{this.logo=g;this.pinta()};g.src=logoDe(h.i)}this.cam=60;this.raf=0;this.est=null;this.faixa=null;this.gera();this.ro=new ResizeObserver(()=>requestAnimationFrame(()=>{if(this.cv.parentElement&&this.cv.parentElement.clientWidth!==this.W)this.tam()}));this.ro.observe(cv.parentElement);this.tam()}
  gera(){this.gente=Array.from({length:900},()=>[Math.random()*140-10,Math.random(),Math.random()]);this.neve=Array.from({length:90},()=>[Math.random(),Math.random(),.5+Math.random()])}
- tam(){const w=this.cv.parentElement.clientWidth;if(!w)return;const h=Math.round(cl(w*.34,250,420)),d=Math.min(2,devicePixelRatio||1);this.W=w;this.H=h;this.cv.width=w*d;this.cv.height=h*d;this.cv.style.height=h+'px';this.c.setTransform(d,0,0,d,0,0);this.v=h/57;this.k=Math.max(this.v*1.2,w/126);this.pinta()}
+ tam(){const w=this.cv.parentElement.clientWidth;if(!w)return;const h=Math.round(cl(w*.38,205,430)),d=Math.min(2,devicePixelRatio||1);this.W=w;this.H=h;this.cv.width=w*d;this.cv.height=h*d;this.cv.style.height=h+'px';this.c.setTransform(d,0,0,d,0,0);this.v=h/57;this.k=Math.max(this.v*1.2,w/126);this.pinta()}
  x(y){return(y-this.cam)*this.k+this.W/2} y(v){return(v-26.65)*this.v+this.H/2}
  abs(o,yl){return o===0?10+yl:110-yl}
  mira(x){const m=this.W/2/this.k;this.cam=m>=64?60:cl(x,m-4,124-m)}

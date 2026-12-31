@@ -11,7 +11,7 @@ async function joga(b, modo, clima, vel) {
   await p.waitForSelector('.ini h1');
   await p.click('[data-a=novo]');
   await p.click('.tm[data-x="8"]');
-  await p.uncheck('[data-n=draft]'); await p.uncheck('[data-n=tut]');
+  await p.uncheck('[data-n=draft]'); await p.uncheck('[data-n=tut]'); await p.evaluate(() => { N.ev = false; });
   await p.click('[data-a=cria]');
   await p.waitForSelector('.duelo');
   await p.evaluate(([modo, clima, vel]) => {
