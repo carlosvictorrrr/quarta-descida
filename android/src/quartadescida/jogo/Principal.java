@@ -30,7 +30,7 @@ public class Principal extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);   // a partida anda sozinha: a tela não pode apagar no meio
         arquivos = new Arquivos(new File(getFilesDir(), "jogo"), new Arquivos.Embutido() { public InputStream abre(String c) throws IOException { return getAssets().open("site/" + c); } }, SITE, getString(R.string.montagem));
         web = new WebView(this); web.setBackgroundColor(0xFF143322); setContentView(web);
-        WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
+        WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Ponte(), "QDApp"); web.setWebViewClient(new Cliente()); web.setWebChromeClient(new Janela()); web.loadUrl(SITE);
     }
 

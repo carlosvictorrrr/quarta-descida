@@ -48,7 +48,7 @@ class Partida{
  S(p){return this.ps[p.id]||(this.ps[p.id]={t:p.t})}
  ad(p,k,v=1){const s=this.S(p);s[k]=(s[k]||0)+v}
  rel(){const m=Math.floor(this.clk/60),s=Math.floor(this.clk%60);return m+':'+String(s).padStart(2,'0')}
- ev(o){Object.assign(o,{q:this.q,clk:this.rel(),sc:[...this.sc],el:this.elap});this.log.push(o);return o}
+ ev(o){Object.assign(o,{wc:Math.round(this.chance()*1000)/1000,q:this.q,clk:this.rel(),sc:[...this.sc],el:this.elap});this.log.push(o);return o}
  marca(i,n,txt){this.sc[i]+=n;this.pq[i][Math.min(this.q,5)-1]+=n;this.pts.push({i,n,txt,q:this.q,clk:this.rel(),el:this.elap,sc:[...this.sc]});this.mom=cl(this.mom+(i?-1:1)*n*.05,-1,1)}
  gasta(s){s=Math.min(s,this.clk);this.clk-=s;this.elap+=s;this.st[this.pos].pos+=s}
  // ---- IA de decisão ----

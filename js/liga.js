@@ -168,7 +168,7 @@ const desConf=(a,b)=>b.p-a.p||((b.h2h[a.i]||0)-(a.h2h[b.i]||0))/2||b.cp-a.cp||(b
 function tabela(){const S=resumo(),o={};for(const c of CONFS){o[c]={};const lid=[];for(const d of DIVS){o[c][d]=S.filter(x=>x.t.conf===c&&x.t.div===d).sort(desemp);lid.push(o[c][d][0])}
   lid.sort(desConf);const rest=S.filter(x=>x.t.conf===c&&!lid.includes(x)).sort(desConf);o[c].seeds=[...lid,...rest]}return o}
 function simula(j,aoVivo){const p=new Partida(lado(j.h),lado(j.a),{...j.cl,mata:j.s>18,neutro:j.s===22,semLesao:!G.op.les});if(G.jb&&(j.h===G.eu||j.a===G.eu))G.jb.forEach(x=>p.ex.push({i:j.h===G.eu?0:1,...x}));return aoVivo?p:p.tudo()}
-function grava(j,m){j.d=1;j.hs=m.sc[0];j.as=m.sc[1];j.ot=m.ot;j.pq=m.pq;j.st=m.st;j.pts=m.pts.map(x=>({i:x.i,n:x.n,txt:x.txt,q:x.q,clk:x.clk,sc:x.sc}));
+function grava(j,m){if((j.h===G.eu||j.a===G.eu)&&typeof guardaLances==='function'){try{const x=guardaLances(m);if(x)j.mm=x}catch(e){console.warn('Melhores momentos:',e.message)}}j.d=1;j.hs=m.sc[0];j.as=m.sc[1];j.ot=m.ot;j.pq=m.pq;j.st=m.st;j.pts=m.pts.map(x=>({i:x.i,n:x.n,txt:x.txt,q:x.q,clk:x.clk,sc:x.sc}));
  const H=T(j.h),A=T(j.a),w=venc(j),reg=j.s<=18;if(reg){if(w<0){H.e++;A.e++}else{T(w).v++;T(w===j.h?j.a:j.h).d++}}
  const L=[];for(const id in m.ps){const p=Pj(id),s=m.ps[id];if(!p)continue;const i=s.t===j.h?0:1;delete s.t;const nt=notaJogo(p,s,w===p.t);s.nt=nt;if(reg){for(const k in s)if(k!=='nt'){if(k==='fl')p.s.fl=Math.max(p.s.fl||0,s.fl);else p.s[k]=(p.s[k]||0)+s[k]}}
    L.push({id:+id,n:p.n,pos:p.pos,num:p.num,i,s})}
