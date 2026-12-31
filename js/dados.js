@@ -12,7 +12,7 @@ const TIMES = [
 ['HOU','Houston','Texans','AFC','Sul','#03202F','#A71930','Reliant Stadium',72200,1,0,80,8],
 ['IND','Indianapolis','Colts','AFC','Sul','#002C5F','#A2AAAD','Lucas Oil Stadium',63000,1,1,75,4],
 ['JAX','Jacksonville','Jaguars','AFC','Sul','#006778','#D7A22A','EverBank Stadium',67800,0,0,78,3],
-['TEN','Tennessee','Titans','AFC','Sul','#0C2340','#4B92DB','Nissan Stadium',69100,0,1,67,4],
+['TEN','Tennessee','Titans','AFC','Sul','#4B92DB','#0C2340','Nissan Stadium',69100,0,1,67,4],
 ['DEN','Denver','Broncos','AFC','Oeste','#FB4F14','#002244','Empower Field at Mile High',76100,0,2,83,6],
 ['KC','Kansas City','Chiefs','AFC','Oeste','#E31837','#FFB81C','GEHA Field at Arrowhead Stadium',76400,0,2,81,7],
 ['LV','Las Vegas','Raiders','AFC','Oeste','#000000','#A5ACAF','Allegiant Stadium',65000,1,0,68,8],

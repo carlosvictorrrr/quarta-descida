@@ -15,7 +15,7 @@ function levaGeral(p, alvo) { alvo = cl(alvo, 40, 99); for (let k = 0; k < 30; k
 function atualizaTimes() {
   const CP = ['ci', 'no', 'c1', 'c2', 'est'], novo = timesAgora(), r = [];
   G.ts.forEach((t, i) => { const velho = G.bt ? G.bt[i] : [1, 2, 5, 6, 7].map(k => TORIG[i][k]); let m = false;
-    CP.forEach((k, c) => { if (t[k] === novo[i][c]) return; if (t[k] === velho[c] || (!G.bt && k === 'est' && t[k] === ANTIGOS[siglaDe(i)])) { t[k] = novo[i][c]; m = true; } }); if (m) r.push(t.no); });
+    CP.forEach((k, c) => { if (t[k] === novo[i][c]) return; if (t[k] === velho[c] || (!G.bt && (k === 'est' && t[k] === ANTIGOS[siglaDe(i)] || i === 11 && t[k] === { c1: '#0C2340', c2: '#4B92DB' }[k]))) { t[k] = novo[i][c]; m = true; } }); if (m) r.push(t.no); });
   G.bt = novo; return r;
 }
 

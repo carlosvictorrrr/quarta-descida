@@ -3,7 +3,7 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&2
 const cor=(c,d='#444444')=>/^#[0-9a-f]{6}$/i.test(c)?c:d;
 const sobre=c=>lum(cor(c))>.58?'#111111':'#ffffff';
 class Campo{
- constructor(cv,h,a,cl){this.cv=cv;this.c=cv.getContext('2d');this.t=[h,a];this.cl=cl||{};if(LOGO[h.i]){const g=new Image();g.onload=()=>{this.logo=g;this.pinta()};g.src=LOGO[h.i]}this.cam=60;this.raf=0;this.est=null;this.faixa=null;this.gera();this.ro=new ResizeObserver(()=>requestAnimationFrame(()=>{if(this.cv.parentElement&&this.cv.parentElement.clientWidth!==this.W)this.tam()}));this.ro.observe(cv.parentElement);this.tam()}
+ constructor(cv,h,a,cl,kits){this.kits=kits;this.cv=cv;this.c=cv.getContext('2d');this.t=[h,a];this.cl=cl||{};if(logoDe(h.i)){const g=new Image();g.onload=()=>{this.logo=g;this.pinta()};g.src=logoDe(h.i)}this.cam=60;this.raf=0;this.est=null;this.faixa=null;this.gera();this.ro=new ResizeObserver(()=>requestAnimationFrame(()=>{if(this.cv.parentElement&&this.cv.parentElement.clientWidth!==this.W)this.tam()}));this.ro.observe(cv.parentElement);this.tam()}
  gera(){this.gente=Array.from({length:900},()=>[Math.random()*140-10,Math.random(),Math.random()]);this.neve=Array.from({length:90},()=>[Math.random(),Math.random(),.5+Math.random()])}
  tam(){const w=this.cv.parentElement.clientWidth;if(!w)return;const h=Math.round(cl(w*.34,250,420)),d=Math.min(2,devicePixelRatio||1);this.W=w;this.H=h;this.cv.width=w*d;this.cv.height=h*d;this.cv.style.height=h+'px';this.c.setTransform(d,0,0,d,0,0);this.v=h/57;this.k=Math.max(this.v*1.2,w/126);this.pinta()}
  x(y){return(y-this.cam)*this.k+this.W/2} y(v){return(v-26.65)*this.v+this.H/2}
@@ -25,9 +25,9 @@ class Campo{
  }
  pinta(s=this.est){if(!this.W)return;this.fundo();const c=this.c,k=this.k,w=this.v,X=v=>this.x(v),Y=v=>this.y(v);if(s){
   if(s.los!=null){c.fillStyle='#3d8bff';c.fillRect(X(s.los)-1.5,Y(0),3,w*53.3)}if(s.fd!=null&&s.fd>10&&s.fd<110){c.fillStyle='#ffd21f';c.fillRect(X(s.fd)-1.5,Y(0),3,w*53.3)}
-  const r=Math.max(5.4,w);for(const p of s.pl||[]){const t=this.t[p.i],a=cor(t.c1),b=cor(t.c2);const px=X(p.x),py=Y(p.y);c.fillStyle='rgba(0,0,0,.32)';c.beginPath();c.ellipse(px+r*.25,py+r*.45,r,r*.8,0,0,7);c.fill();
-   c.fillStyle=p.i?'#f6f4ee':a;c.beginPath();c.arc(px,py,r,0,7);c.fill();c.lineWidth=Math.max(1.4,r*.3);c.strokeStyle=p.i?(lum(a)>.85?b:a):(lum(a)<.2?(lum(b)<.2?'#fff':b):'#ffffff');c.stroke();
-   if(r>6.2&&p.n){c.fillStyle=p.i?(lum(a)>.7?'#111':a):sobre(a);c.font=`700 ${r*1.15}px "Saira Extra Condensed",Arial Narrow,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(p.n,px,py+.5)}}
+  const r=Math.max(6.2,w*1.18),K=this.kits.map(q=>[cor(q.ca),cor(anelDe(q)),cor(q.nu)]);for(const p of s.pl||[]){const[a,an,nu]=K[p.i],px=X(p.x),py=Y(p.y);c.fillStyle='rgba(0,0,0,.34)';c.beginPath();c.ellipse(px+r*.22,py+r*.42,r,r*.85,0,0,7);c.fill();
+   c.fillStyle=an;c.beginPath();c.arc(px,py,r,0,7);c.fill();c.lineWidth=1;c.strokeStyle='rgba(10,10,8,.75)';c.stroke();c.fillStyle=a;c.beginPath();c.arc(px,py,r*.8,0,7);c.fill();
+   if(r>6.2&&p.n){c.fillStyle=nu;c.font=`800 ${r*1.12}px "Saira Extra Condensed",Arial Narrow,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(p.n,px,py+.5)}}
   if(s.b){const bx=X(s.b.x),by=Y(s.b.y),z=s.b.z||0;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(bx,by+2,k*.55,k*.3,0,0,7);c.fill();c.fillStyle='#8a3b1e';c.strokeStyle='#fff';c.lineWidth=1;const e=1+z*.05;c.beginPath();c.ellipse(bx,by-z*w*.55,Math.max(4,k*.8)*e,Math.max(2.6,k*.48)*e,-.35,0,7);c.fill();c.stroke()}}
   const n=this.cl;if(n.neve||n.chuva){c.strokeStyle=n.neve?'#fff':'rgba(200,220,255,.4)';c.fillStyle='#fff';const q=performance.now()/1000;for(const f of this.neve){const y=((f[1]+q*(n.neve?.07:.8)*f[2])%1)*this.H,x=((f[0]+q*.02)%1)*this.W;if(n.neve){c.beginPath();c.arc(x,y,f[2]*1.4,0,7);c.fill()}else{c.beginPath();c.moveTo(x,y);c.lineTo(x-2,y+9);c.stroke()}}}
   if(this.faixa){const f=this.faixa,h=Math.min(92,this.H*.3),y=this.H/2-h/2;c.fillStyle=cor(f.c);c.fillRect(0,y,this.W,h);c.fillStyle=cor(f.d,'#ffffff');c.fillRect(0,y,this.W,4);c.fillRect(0,y+h-4,this.W,4);c.fillStyle=sobre(f.c);c.font=`800 ${h*.66}px "Saira Extra Condensed",Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(f.t,this.W/2,this.H/2+2,this.W*.94)}

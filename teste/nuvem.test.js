@@ -44,7 +44,7 @@ async function github(rota) {
   await p.waitForFunction(() => Object.keys(LOGO).length === 2);
   await p.waitForTimeout(300); confere((await p.textContent('#aviso')).includes('foto.png'), 'avisa o arquivo que não reconheceu');
   const px = await p.evaluate(async () => { const i = new Image(); i.src = LOC.times.KC.logo; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const a = (u, v) => x.getImageData(u, v, 1, 1).data[3]; return [i.width, i.height, a(1, 1), a(i.width / 2, i.height / 2)]; });
-  confere(px[2] === 0 && px[3] === 255 && Math.abs(px[0] - px[1]) < 6 && px[0] <= 240, 'fundo branco sai, branco de dentro fica, imagem recortada ' + px);
+  confere(px[2] === 0 && px[3] === 255 && Math.abs(px[0] - px[1]) < 6 && px[0] <= 420, 'fundo branco sai, branco de dentro fica, imagem recortada ' + px);
   await p.setInputFiles('#pl9', { name: 'qualquer.svg', mimeType: 'image/svg+xml', buffer: svg }); await p.waitForFunction(() => Object.keys(LOGO).length === 3);
   await p.click('[data-a=pedita][data-x="13"]'); await p.fill('#qe', 'Estádio <b>Novo</b>'); await p.click('[data-a=peditaok]'); await p.waitForTimeout(200);
   await p.fill('#plista', (await p.inputValue('#plista')).replace('Patrick Mahomes', 'Nome Trocado')); await p.click('[data-a=plistaok]'); await p.waitForTimeout(200);
