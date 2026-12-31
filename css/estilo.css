@@ -91,3 +91,5 @@ dialog{border:0;border-radius:8px;padding:0;background:var(--sheet);color:var(--
 .edu{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}.fixa{position:sticky;top:84px}.pt{display:grid;grid-template-columns:minmax(0,1fr) 54px auto;gap:6px 12px;align-items:center;font-weight:600}.sws{width:342px;display:flex;flex-wrap:wrap;gap:6px}.sws button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);padding:0}.sws button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--flag)}
 @media(max-width:820px){.pt{grid-template-columns:minmax(0,1fr) 54px}.sws{grid-column:1/-1;width:auto}}
 @media(max-width:560px){.edu{grid-template-columns:minmax(0,1fr)}.fixa{top:62px;z-index:1}.fixa .bon{width:92px;height:auto}.sws button{width:40px;height:40px}}
+/* marca do jogo */
+.ini h1{width:100%}.ini h1 img{display:block;margin:auto;width:min(680px,100%,86vh);height:auto}.carga img{max-width:80vw;height:auto;margin-bottom:12px}.marca{display:none;margin-left:auto;height:38px;align-self:center;flex:none}@media(min-width:1180px){.marca{display:block}}

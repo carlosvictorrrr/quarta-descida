@@ -5,7 +5,7 @@ const pasta = process.argv[2] || '.', raiz = path.resolve(__dirname, '..'), falh
 const confere = (c, m) => { console.log(c ? 'ok    ' : 'FALHOU', m); if (!c) falhas.push(m); };
 const ELENCOS = vm.runInNewContext(fs.readFileSync(raiz + '/js/elencos.js', 'utf8') + ';ELENCOS'), linhas = ELENCOS.split('\n');
 let base = { v: 1, times: {}, jogadores: null };
-const TIPO = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
+const TIPO = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png' };
 const srv = http.createServer((q, r) => { const u = q.url.split('?')[0].replace(/\/$/, '/index.html'), f = path.join(raiz, u); if (u.endsWith('base.json')) { r.writeHead(200, { 'content-type': TIPO.json }); return r.end(JSON.stringify(base)); } if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TIPO[f.split('.').pop()] || 'text/plain' }); r.end(fs.readFileSync(f)); });
 const campo = (l, k, v) => { const c = l.split(';'); c[k] = v; return c.join(';'); };
 

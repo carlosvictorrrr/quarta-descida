@@ -1,3 +1,5 @@
+<p align="center"><img src="img/logo.svg" alt="Quarta Descida" width="460"></p>
+
 # Quarta Descida
 
 Jogo de técnico de futebol americano que roda no navegador, em português. Não precisa instalar nem compilar: basta abrir `index.html` em um servidor de arquivos ou no GitHub Pages.

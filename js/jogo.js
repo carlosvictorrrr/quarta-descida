@@ -7,7 +7,7 @@ const fechaD=()=>{const d=$('#dlg');if(d.open)d.close()};
 // ---- menu ----
 const mini=(i,w)=>helm({i,ab:TIMES[i][0],c1:TIMES[i][5],c2:TIMES[i][6]},w,i%2);
 async function menu(){G=null;P=null;fechaD();document.documentElement.style.removeProperty('--c1');const L=await lista(),u=Object.entries(L).filter(x=>x[1]).sort((a,b)=>b[1].q-a[1].q)[0];
- const S=shuf([...Array(32).keys()]),cs=i=>({c1:TIMES[i][5],c2:TIMES[i][6]});app().innerHTML=`<div class="ini">${cena(cs(S[2]),cs(S[1]))}<div class="cp">${S.slice(0,5).map((i,k)=>mini(i,[96,140,210,140,96][k])).join('')}</div><h1>Quarta Descida</h1><p>Assuma um dos 32 times da NFL, monte o elenco, chame as jogadas e leve o troféu do Super Bowl para casa.</p>
+ const S=shuf([...Array(32).keys()]),cs=i=>({c1:TIMES[i][5],c2:TIMES[i][6]});app().innerHTML=`<div class="ini">${cena(cs(S[2]),cs(S[1]))}<div class="cp">${S.slice(0,5).map((i,k)=>mini(i,[96,140,210,140,96][k])).join('')}</div><h1><img src="img/logo.svg" alt="Quarta Descida"></h1><p>Assuma um dos 32 times da NFL, monte o elenco, chame as jogadas e leve o troféu do Super Bowl para casa.</p>
  <div class="li" style="justify-content:center">${u?b('carregar',`Continuar com ${TIMES[u[1].t][2]}, ${u[1].ano}`,u[0],'go big'):''}${b('novo','Nova carreira','',u?'big':'go big')}${b('saves','Jogos salvos','fora','big')}${b('personaliza','Times e logos','','big')}</div>
  <p class="sm">Jogo independente, sem vínculo com a NFL. As notas dos jogadores são estimativas do jogo.</p></div>`}
 async function novo(){const L=await lista(),fr=N.lista==='reais'?forcasReais():TIMES.map(x=>x[11]);if(!$('#nn'))for(let i=1;i<=6;i++)if(!L[i]){N.slot=i;break}
