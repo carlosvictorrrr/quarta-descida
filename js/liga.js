@@ -38,7 +38,7 @@ function criaMundo(op){
  const fz=op.base&&typeof forcasLista==='function'?forcasLista(op.base):null;
  G={v:1,ps:{},pid:1,ts:[],eu:op.time,ano:2026,fase:'pre',sem:1,op:op.op,teto:TETO0,jogos:[],news:[],inbox:[],hist:[],rec:{},fav:[],obs:0,dc:null,tec:{n:op.tec||'Técnico',rep:op.rep,v:0,d:0,e:0,tit:0,sb:0,po:0,h:[],conq:{},ini:2026},alvoDraft:[]};
  TIMES.forEach((x,i)=>{const[ab,ci,no,conf,div,c1,c2,est,cap,dome,frio,f00,mk]=x,f0=fz?fz[i]:f00;
-  G.ts.push({i,ab,ci,no,conf,div,c1,c2,est,cap,dome,frio,mk,f0,rep:cl(f0-6+mk,50,96),tat:{...TATICA0(),of:pick(['equil','west','west','vert','air','power','zone','zone','rpo']),df:pick(['d43','d43','d34','d34','d425','d425','d46']),rp:ri(38,52),risco:ri(0,2),blitz:ri(0,2),cob:ri(0,2),prof:ri(0,2),rod:ri(0,2)},
+  G.ts.push({i,ab,ci,no,conf,div,c1,c2,est,cap,dome,frio,mk,f0,rep:cl(f0-6+mk,50,96),tat:{...TATICA0(),of:pick(['equil','west','west','vert','air','power','zone','zone','rpo']),df:pick(['d43','d43','d34','d34','d425','d425','d46']),rp:ri(42,49),risco:ri(0,2),blitz:ri(0,2),cob:ri(0,2),prof:ri(0,2),rod:ri(0,2)},
    caixa:60+mk*10+ri(0,20),obra:{est:ri(1,3),ct:ri(1,3),med:ri(1,3),olh:ri(1,3)},ing:90+mk*6,dir:65,tor:65,staff:{},coach:{n:novoNome(),a:0},v:0,d:0,e:0,morto:0,tit:[],fin:{},hist:[]})});
  for(const t of G.ts){for(const k in COMISSAO)t.staff[k]=novoStaff(k,cl(gau(t.f0-8,7),45,92));
   const base=74+(t.f0-76)*.5;
@@ -67,7 +67,7 @@ function lerBase(txt){const out=[],err=[];String(txt).split(/\r?\n/).forEach((l,
   x.num=n(5,0,99);x.pot=n(6,40,99);x.fac=c[7]?c[7].slice(0,40):undefined;x.exp=n(8,0,30);if(c[9])x.at=c[9].split('/').map(v=>+v>=35&&+v<=99?Math.round(+v):0);out.push(x)});return{out,err}}
 // atributos que somam o geral pedido, respeitando os que vieram fixos
 function atribsFixos(pos,o,fx){const a=atribs(pos,o);if(!fx||!fx.some(Boolean))return a;a.forEach((_,i)=>{if(fx[i])a[i]=fx[i]});for(let k=0;k<20;k++){const d=o-calcO(pos,a);if(!d)break;a.forEach((_,i)=>{if(!fx[i])a[i]=cl(a[i]+Math.sign(d)*Math.ceil(Math.abs(d)*.6),35,99)})}return a}
-function veste(p,x){p.bk=x.n+'|'+x.pos+'|'+(x.fac||'');p.n=x.n;p.idade=x.idade;p.a=atribsFixos(x.pos,x.o,x.at);p.o=calcO(x.pos,p.a);p.pot=Math.max(p.o,x.pot??(x.idade<27?p.o+ri(0,7):p.o));if(x.num!==undefined)p.num=x.num;if(x.fac)p.fac=x.fac;p.exp=x.exp??Math.max(0,x.idade-22)}
+function veste(p,x){p.bk=x.n+'|'+x.pos+'|'+(x.fac||'');delete p.cb;p.n=x.n;p.idade=x.idade;p.a=atribsFixos(x.pos,x.o,x.at);p.o=calcO(x.pos,p.a);p.pot=Math.max(p.o,x.pot??(x.idade<27?p.o+ri(0,7):p.o));if(x.num!==undefined)p.num=x.num;if(x.fac)p.fac=x.fac;p.exp=x.exp??Math.max(0,x.idade-22)}
 function aplicaBase(L,novo){const g={};L.forEach(x=>{if(x.t>=0)(g[x.t+x.pos]=g[x.t+x.pos]||[]).push(x)});for(const k in g){const N=g[k].sort((a,b)=>b.o-a.o),E=elenco(N[0].t).filter(p=>p.pos===N[0].pos).sort((a,b)=>b.o-a.o);
   N.forEach((x,i)=>{const p=E[i]||(elenco(x.t).length<53?novoJog(x.pos,x.o,x.idade,x.t):null);if(p)veste(p,x)})}
  if(novo){const lv=L.filter(x=>x.t<0);if(lv.length){const ps=new Set(lv.map(x=>x.pos));for(const p of Object.values(G.ps))if(p.t===-1&&ps.has(p.pos))delete G.ps[p.id];for(const x of lv){const p=novoJog(x.pos,x.o,x.idade,-1);veste(p,x);p.anos=0}}
@@ -149,7 +149,7 @@ function grava(j,m){j.d=1;j.hs=m.sc[0];j.as=m.sc[1];j.ot=m.ot;j.pq=m.pq;j.st=m.s
  L.sort((a,b)=>b.s.nt-a.s.nt);const vL=L.filter(x=>w<0||(x.i===0?j.h:j.a)===w);j.mvp=(vL[0]||L[0])&&{id:(vL[0]||L[0]).id,n:(vL[0]||L[0]).n,nt:(vL[0]||L[0]).s.nt};
  const best=(i,f)=>{const q=L.filter(x=>x.i===i).sort((a,b)=>f(b.s)-f(a.s))[0];return q&&f(q.s)>0?{id:q.id,n:q.n,s:q.s}:null};
  j.top=[0,1].map(i=>({pa:best(i,s=>s.py||0),ru:best(i,s=>s.ry||0),re:best(i,s=>s.cy||0),de:best(i,s=>(s.sk||0)*3+(s.in||0)*4+(s.tk||0)*.5+(s.ff||0)*2)}));
- if(j.h===G.eu||j.a===G.eu||j.s===22)j.box=L;
+ if(j.h===G.eu||j.a===G.eu||j.s===22)j.box=L;if(typeof marcasJogo==='function')marcasJogo(L,j);
  publico(j)}
 function publico(j){const t=T(j.h),cap=capac(t);const q=cl(.52+t.tor*.0042+(T(j.a).rep-70)*.004+(pct(t)-.5)*.16-(t.ing-(90+t.mk*6))*.0042,.3,1);j.pub=Math.round(cap*q);
  if(j.s===22)return;const r=j.pub*t.ing/1e6*(j.s>18?1.6:1);lanca(t,'Bilheteria',r)}
@@ -172,7 +172,7 @@ function fechaSemana(ms){const s=G.sem;const js=G.jogos.filter(j=>j.s===s&&!j.d)
   const adv=T(mj.h===G.eu?mj.a:mj.h);const my=mj.h===G.eu?mj.hs:mj.as,ot=mj.h===G.eu?mj.as:mj.hs;
   noticia(win?`${t.no} vence ${adv.no} por ${my} a ${ot}`:w<0?`${t.no} e ${adv.no} empatam em ${my}`:`${adv.no} bate ${t.no} por ${ot} a ${my}`,`${mj.mvp?mj.mvp.n+' foi o melhor em campo, com nota '+String(mj.mvp.nt).replace('.',',')+'. ':''}${j2txt(mj)}`,'clube',mj.id);conquistas(mj,win,my,ot)}
  const des=js.filter(j=>j!==mj&&j.d);const zeb=des.map(j=>({j,p:venc(j)===j.h?chanceV(j):1-chanceV(j)})).sort((a,b)=>a.p-b.p)[0];if(zeb&&zeb.p<.33&&venc(zeb.j)>=0){const j=zeb.j,w=venc(j);noticia(`Zebra: ${T(w).no} derruba ${T(w===j.h?j.a:j.h).no}`,`Placar final: ${T(j.a).ab} ${j.as}, ${T(j.h).ab} ${j.hs}.`,'liga',j.id)}
- recordes(js);
+ recordes(js);if(typeof marcasSemana==='function')marcasSemana();
  // moral
  for(const p of elenco(G.eu)){const st=meu().dep[p.pos].indexOf(p.id)<POS[p.pos].st;p.mor=cl(p.mor+(st?1:p.o>=76?-1.6:0)+(mj&&venc(mj)===G.eu?1:mj?-.6:0),10,100);if(p.mor<30&&!p.rec){p.rec=1;msg('Vestiário',`${p.n} está insatisfeito`,`${p.n} quer jogar mais e pediu para ser ouvido. Escale, renove ou negocie o jogador.`)}if(p.mor>50)p.rec=0}
  G.obs+=2+meu().obra.olh+Math.round((meu().staff.ol.q-55)/12);
@@ -210,7 +210,8 @@ function fimTemporada(){const f=G.jogos.find(j=>j.s===22),c=venc(f),v=c===f.h?f.
  k.h.unshift({ano:G.ano,t:G.eu,v:meu().v,d:meu().d,e:meu().e,nv,rk:0});
  const ok=nv>=G.meta.k;meu().dir=cl(meu().dir+(ok?14+(nv-G.meta.k)*5:-12-(G.meta.k-nv)*7),0,100);if(ok&&nv>G.meta.k)k.rep=cl(k.rep+3,1,99);
  msg('Diretoria',ok?'Meta cumprida':'Meta não cumprida',ok?`A meta era ${G.meta.n.toLowerCase()} e o time chegou lá.`:`A meta era ${G.meta.n.toLowerCase()}. A diretoria esperava mais.`);
- for(const p of Object.values(G.ps)){if(p.s.j){p.h.unshift({ano:G.ano,t:p.t,j:p.s.j,x:resumoS(p),nt:Math.round(mediaN(p)*10)/10,o:p.o});if(p.h.length>16)p.h.pop()}}
+ for(const p of Object.values(G.ps)){if(p.s.j){p.c=p.c||{};for(const c of['py','pt','ry','rt','rc','cy','ct','sk','in','fm','dt'])if(p.s[c])p.c[c]=(p.c[c]||0)+p.s[c];p.h.unshift({ano:G.ano,t:p.t,j:p.s.j,x:resumoS(p),nt:Math.round(mediaN(p)*10)/10,o:p.o});if(p.h.length>16)p.h.pop()}}
+ if(typeof marcasTec==='function'&&G.mel)marcasTec();
  // ordem do draft
  const S=resumo(),fase=i=>{const g=G.jogos.filter(j=>j.s>18&&j.d&&(j.h===i||j.a===i));if(!g.length)return T(i).seed?1:0;return i===c?9:Math.max(...g.map(j=>j.s))};
  G.ordD=[...G.ts].sort((a,b)=>fase(a.i)-fase(b.i)||S[a.i].p-S[b.i].p||S[a.i].pp-S[a.i].pc-(S[b.i].pp-S[b.i].pc)).map(t=>t.i);
@@ -221,7 +222,7 @@ function fimTemporada(){const f=G.jogos.find(j=>j.s===22),c=venc(f),v=c===f.h?f.
  if(G.op.dem&&!ok&&meu().dir<22)demite('A temporada ficou longe da meta e a diretoria decidiu trocar o comando.')}
 function demite(m,pediu){const t=meu();G.demitido={de:G.eu,m};G.tec.rep=cl(G.tec.rep-6,1,99);G.tec.dem=(G.tec.dem||0)+1;t.coach={n:novoNome(),a:0};const c=G.ts.filter(x=>x.i!==G.eu).sort((a,b)=>Math.abs(a.rep-G.tec.rep-4)-Math.abs(b.rep-G.tec.rep-4)).slice(0,9);G.convites=shuf(c).slice(0,4).map(x=>x.i);noticia(`${t.no} demite ${G.tec.n}`,m,'clube');
  if(!pediu&&G.fase!=='off'){G.sem++;if(G.sem===19)montaPO(19)}autosave();return true}
-function assume(i){const de=meu();if(!G.demitido)de.coach={n:novoNome(),a:0};de.auto=false;de.tat={...TATICA0(),of:pick(Object.keys(ESQ_A)),rp:ri(38,52)};G.eu=i;const t=meu();t.coach={n:G.tec.n,a:0};t.auto=true;t.tat={...TATICA0()};t.dir=70;t.tor=62;G.demitido=null;G.convites=[];G.patr=null;G.ofPat=ofertasPat();mexeu();defineMeta();G.inbox=[];msg('Diretoria',`Bem-vindo ao ${t.no}`,`A meta é ${G.meta.n.toLowerCase()}.`);noticia(`${G.tec.n} assume o ${nomeT(t)}`,'O novo técnico já trabalha com o elenco.','clube');autosave()}
+function assume(i){const de=meu();if(!G.demitido)de.coach={n:novoNome(),a:0};de.auto=false;de.tat={...TATICA0(),of:pick(Object.keys(ESQ_A)),rp:ri(42,49)};G.eu=i;const t=meu();t.coach={n:G.tec.n,a:0};t.auto=true;t.tat={...TATICA0()};t.dir=70;t.tor=62;G.demitido=null;G.convites=[];G.patr=null;G.ofPat=ofertasPat();mexeu();defineMeta();G.inbox=[];msg('Diretoria',`Bem-vindo ao ${t.no}`,`A meta é ${G.meta.n.toLowerCase()}.`);noticia(`${G.tec.n} assume o ${nomeT(t)}`,'O novo técnico já trabalha com o elenco.','clube');autosave()}
 function conquistas(j,win,my,ot){const c=G.tec.conq,s=(k)=>{if(!c[k]){c[k]=G.ano;msg('Conquista',CONQ[k][0],CONQ[k][1])}};if(!win)return;s('v1');if(ot===0)s('shut');if(my>=50)s('p50');if(my-ot>=30)s('gol');if(j.ot)s('ot');if(j.s>18)s('po');if(j.s===21)s('conf');if(meu().v>=13)s('v13');if(meu().v===17)s('inv');if(G.tec.v>=50)s('c50');if(j.box&&j.box.some(x=>(x.i===0?j.h:j.a)===G.eu&&(x.s.py||0)>=400))s('py4')}
 const CONQ={v1:['Primeira vitória','Venceu o primeiro jogo da carreira'],shut:['Nada passa','Venceu sem sofrer pontos'],p50:['Meia centena','Marcou 50 pontos ou mais num jogo'],gol:['Atropelo','Venceu por 30 pontos ou mais'],ot:['Nervos de aço','Venceu na prorrogação'],py4:['Aéreo','Um QB seu passou de 400 jardas num jogo'],v13:['Máquina','13 vitórias na temporada regular'],inv:['Temporada perfeita','17 vitórias e nenhuma derrota'],po:['Janeiro é nosso','Venceu um jogo de playoffs'],conf:['Rumo ao Super Bowl','Venceu a final de conferência'],sb:['Campeão','Venceu o Super Bowl'],c50:['Veterano','50 vitórias na carreira']};
 function noticia(t,x,k,j){G.news.unshift({t,x,k,j,ano:G.ano,s:G.sem});if(G.news.length>120)G.news.pop()}

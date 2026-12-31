@@ -1,4 +1,4 @@
-"""Gera js/elencos.js com os elencos atuais da NFL a partir dos dados abertos do nflverse.
+"""Gera js/elencos.js e js/carreiras.js com os elencos atuais da NFL a partir dos dados abertos do nflverse.
 
 Uso: python3 ferramentas/gera_elencos.py 2026 PASTA_DOS_DADOS
 Baixa o que faltar em PASTA_DOS_DADOS. As notas são estimativas: juntam produção das três
@@ -127,3 +127,16 @@ with open(os.path.join(AQUI, '..', 'js', 'elencos.js'), 'w', encoding='utf-8') a
 print(len(linhas), 'jogadores;', 'vagas sem jogador real:', len(faltas), faltas[:40])
 for pos in VAGAS: print(pos, ', '.join(f'{r.n} {r.t} {r.o}' for _, r in Q[Q.pos == pos].sort_values('x', ascending=False).head(14).iterrows()))
 print(sorted(((t, round(np.mean(sum([Q[(Q.t == t) & (Q.pos == p)].o.nlargest(k).tolist() for p, k in TI.items()], [])), 1)) for t in set(Q.t) - {'LIVRE'}), key=lambda x: -x[1]))
+
+# ---- totais de carreira na temporada regular, até o ano anterior ao da lista ----
+KC = ['passing_yards', 'passing_tds', 'rushing_yards', 'rushing_tds', 'receptions', 'receiving_yards', 'receiving_tds', 'def_sacks', 'def_interceptions', 'fg_made']
+tudo = pd.concat([le(f'stats_player/stats_player_reg_{a}.csv')[['player_id'] + KC] for a in range(1999, ANO)]).groupby('player_id').sum()
+naLista = {tuple(l.split(';')[1:3]) + ((l.split(';') + [''] * 9)[7],) for l in linhas}
+sai = []
+for i, r in Q.iterrows():
+    if i in tudo.index and (r.n, r.pos, r.fac) in naLista and tudo.loc[i].abs().sum() > 0:
+        sai.append(f"{r.n}|{r.pos}|{r.fac};" + ';'.join(f'{v:g}' if v else '' for v in tudo.loc[i]).rstrip(';'))
+with open(os.path.join(AQUI, '..', 'js', 'carreiras.js'), 'w', encoding='utf-8') as f:
+    f.write(f'// Números reais de carreira até {ANO - 1}, só temporada regular, por ferramentas/gera_elencos.py (dados abertos do nflverse).\n// nome|posição|universidade;jardas passadas;TDs de passe;jardas corridas;TDs corridos;recepções;jardas recebidas;TDs recebidos;sacks;interceptações;field goals\n')
+    f.write('const CARREIRAS=`' + '\n'.join(sai).replace('`', '’') + '`;\n')
+print(len(sai), 'carreiras')

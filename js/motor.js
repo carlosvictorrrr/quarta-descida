@@ -72,7 +72,7 @@ class Partida{
   const T=this.L[this.pos].tat,d=this.dif(),E=T.of;
   if(this.q===4&&d>0&&this.podeAjoelhar())return'kn';
   let run=T.rp/100-.01;
-  if(E==='air')run-=.13;if(E==='power')run+=.1;if(E==='zone')run+=.05;if(E==='vert')run-=.05;if(E==='rpo')run+=.03;
+  if(E==='air')run-=.09;if(E==='power')run+=.1;if(E==='zone')run+=.05;if(E==='vert')run-=.05;if(E==='rpo')run+=.03;
   if(this.down===1)run+=.07;if(this.down===2)run+=this.dist<=4?.12:this.dist>8?-.05:0;
   if(this.down>=3)run=this.dist<=2?run+.2:this.dist<=4?run-.16:.09;
   if(this.yl>=96)run+=.12;
@@ -122,7 +122,7 @@ class Partida{
  adv(){return (this.pos?-1:1)*(1.1+this.mom*1.4)*(this.op.neutro?.25:1)}
  corrida(ext,df,qb){
   const o=this.pos,A=this.un[o],D=this.un[1-o],T=this.L[o].tat,E=T.of;
-  const car=qb?A.qb:wpick(A.d.RB.slice(0,3),[[.8,.16,.04],[.64,.28,.08],[.46,.36,.18]][T.rod].slice(0,Math.min(3,A.d.RB.length)));
+  const car=qb?A.qb:wpick(A.d.RB.slice(0,3),[[.74,.2,.06],[.61,.3,.09],[.45,.36,.19]][T.rod].slice(0,Math.min(3,A.d.RB.length)));
   const rb=qb?A.mob*.5+38:efe(car);
   let ad=(A.olR*.5+rb*.38+A.teB*.12)-(D.runD+0)+this.adv()+this.bon(o,'a')-this.bon(1-o,'d');
   if(E==='power'&&!ext)ad+=2.5+A.fa*4;if(E==='zone'&&ext)ad+=2.5+A.fa*4;if(E==='rpo')ad+=A.fa*2;if(E==='air')ad-=3;if(E==='equil')ad+=.8+A.fa*1.5;
@@ -137,10 +137,10 @@ class Partida{
  }
  alvos(tipo){const o=this.pos,A=this.un[o],T=this.L[o].tat,D=this.L[1-o].tat;
   const c=[...A.d.WR.slice(0,4),...A.d.TE.slice(0,2),...A.d.RB.slice(0,2)];
-  const bw={sc:[.25,.15,.12,.03,.08,.0,1.1,.3],ps:[1,.85,.7,.18,.75,.18,.42,.12],pm:[1.2,.95,.7,.18,.65,.12,.12,.03],pa:[1.2,.95,.55,.1,.8,.15,.12,.02],pl:[1.4,1.1,.65,.15,.25,.03,.02,.0]}[tipo];
+  const bw={sc:[.25,.15,.12,.03,.08,.0,1.1,.3],ps:[.94,.85,.74,.24,.78,.22,.46,.15],pm:[1.04,.94,.76,.24,.7,.16,.14,.04],pa:[1.06,.94,.62,.16,.82,.18,.13,.03],pl:[1.2,1.06,.76,.22,.3,.05,.03,.0]}[tipo];
   const nW=Math.min(4,A.d.WR.length),nT=Math.min(2,A.d.TE.length);
   const best=A.d.WR.slice(0,3).reduce((a,b)=>b.o>a.o?b:a,A.d.WR[0]);
-  const w=c.map((p,i)=>{const k=i<nW?i:i<nW+nT?4+i-nW:6+i-nW-nT;let x=(bw[k]||.02)*Math.exp((p.o-74)*.028);if(T.alvo===p.id)x*=1.65;if(D.dupla&&p===best)x*=.62;return x});
+  const w=c.map((p,i)=>{const k=i<nW?i:i<nW+nT?4+i-nW:6+i-nW-nT;let x=(bw[k]||.02)*Math.exp((p.o-74)*.013);if(T.alvo===p.id)x*=1.65;if(D.dupla&&p===best)x*=.62;return x});
   const r=wpick(c,w);return{r,dup:D.dupla&&r===best}}
  tack(tipo){const D=this.un[1-this.pos].d;
   const g=tipo==='sack'?[['EDGE',3,.62],['DT',3,.26],['LB',3,.12]]:tipo==='int'?[['CB',3,.5],['S',2,.33],['LB',3,.17]]:tipo==='longe'?[['CB',3,.4],['S',2,.38],['LB',3,.22]]:[['LB',3,.37],['DT',3,.16],['EDGE',3,.16],['S',2,.17],['CB',3,.14]];
@@ -203,7 +203,7 @@ class Partida{
     const pin=cl(.0205*{ps:.65,sc:.35,pm:1.15,pa:1.1,pl:2.1}[j]*Math.exp(-ad*.042)*bi*(df==='funda'&&j==='pl'?1.5:1)*(this.pressa()?1.25:1),.002,.11);
     const u=R();const nq=curto(A.qb.n),nr=curto(r.n);
     if(u<pin){tov='int';const k=this.tack('int');this.ad(k,'in');this.ad(A.qb,'pi');e.int=true;y=Math.min(air,99-de);txt=`Interceptado! ${curto(k.n)} lê o passe de ${nq} para ${nr}`;car=k;e.cn=k.num}
-    else if(u<pin+pc){let yac=expo({ps:3.5,sc:6.6,pm:2.6,pa:3,pl:3.2}[j]*ya*(1+(r.a[1]-74)*.008));if(R()<.013)yac+=ri(12,40);
+    else if(u<pin+pc){let yac=expo({ps:3.15,sc:6.1,pm:2.3,pa:2.7,pl:2.9}[j]*ya*(1+(r.a[1]-74)*.008));if(R()<.013)yac+=ri(12,40);
      y=Math.min(Math.round(air+yac),100-de);if(j==='sc'&&df==='blitz')y=Math.min(y+ri(1,6),100-de);y=Math.max(y,-5);
      this.ad(A.qb,'pc');this.ad(A.qb,'py',y);this.ad(r,'rc');this.ad(r,'cy',y);so.py+=y;car=r;e.car=r.id;e.cn=r.num;e.comp=true;
      if(de+y<100){const k=this.tack(y>9?'longe':'run');this.ad(k,'tk')}
