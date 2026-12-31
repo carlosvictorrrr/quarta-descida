@@ -181,8 +181,13 @@ function grava(j,m){j.d=1;j.hs=m.sc[0];j.as=m.sc[1];j.ot=m.ot;j.pq=m.pq;j.st=m.s
  j.top=[0,1].map(i=>({pa:best(i,s=>s.py||0),ru:best(i,s=>s.ry||0),re:best(i,s=>s.cy||0),de:best(i,s=>(s.sk||0)*3+(s.in||0)*4+(s.tk||0)*.5+(s.ff||0)*2)}));
  if(j.h===G.eu||j.a===G.eu||j.s===22)j.box=L;if(typeof marcasJogo==='function')marcasJogo(L,j);
  publico(j)}
+// satisfação da torcida com o ingresso, de 0 a 100: compara o preço com o que parece justo para o time. Em 72 a torcida nem ganha nem perde
+const ingJusto=t=>90+t.mk*6+(t.obra.est-1)*5+(t.v+t.d>=3?(pct(t)-.5)*30:0),satIng=t=>cl(Math.round(72-(t.ing/ingJusto(t)-1)*110),0,100),efIng=t=>Math.round(cl((satIng(t)-72)*.05,-3,1.4)*10)/10;
+const NIV_ING=[[80,'Encantada','A torcida acha barato'],[60,'Satisfeita','O preço parece justo'],[42,'Dividida','Parte da torcida acha caro'],[24,'Irritada','A maioria acha caro demais'],[0,'Revoltada','A torcida ameaça boicotar os jogos']],nivIng=s=>NIV_ING.findIndex(x=>s>=x[0]);
+const prevPub=t=>capac(t)*cl(.52+t.tor*.0042+(pct(t)-.5)*.16-(t.ing-(90+t.mk*6))*.0042,.3,1);
 function publico(j){const t=T(j.h),cap=capac(t);const q=cl(.52+t.tor*.0042+(T(j.a).rep-70)*.004+(pct(t)-.5)*.16-(t.ing-(90+t.mk*6))*.0042,.3,1);j.pub=Math.round(cap*Math.min(1,q+(j.esp?.05:0)));
- if(j.s===22)return;const r=j.pub*t.ing/1e6*(j.s>18?1.6:1);lanca(t,'Bilheteria',r)}
+ if(j.s===22)return;const r=j.pub*t.ing/1e6*(j.s>18?1.6:1);lanca(t,'Bilheteria',r);
+ if(j.h===G.eu){t.tor=cl(t.tor+efIng(t),0,100);if(satIng(t)<24&&G.ingAv!==G.ano){G.ingAv=G.ano;msg('Torcida','Protesto contra o preço',`Faixas no ${t.est} reclamaram do ingresso a US$ ${t.ing}. Enquanto o preço ficar assim, a torcida perde a paciência a cada jogo em casa.`,'ingresso')}}}
 const capac=t=>t.cap+(t.obra.est-1)*2200;
 function lanca(t,k,v){t.caixa+=v;t.fin[k]=(t.fin[k]||0)+v}
 function chanceV(j){const f=forcaT(j.h).tot-forcaT(j.a).tot+(j.s===22?0:1.2);return 1/(1+Math.exp(-f*.2))}
