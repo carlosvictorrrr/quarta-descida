@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="quartadescida.jogo">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <application android:label="Quarta Descida" android:icon="@mipmap/icone" android:theme="@style/Jogo" android:allowBackup="true" android:usesCleartextTraffic="false" android:hardwareAccelerated="true">
+    <activity android:name=".Principal" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

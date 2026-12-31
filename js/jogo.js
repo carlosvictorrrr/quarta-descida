@@ -35,7 +35,9 @@ const muda=()=>{autosave();render()};
 function vai(v){U.v=v;U.sel=null;if(location.hash.slice(1)!==v)try{history.replaceState(null,'','#'+v)}catch(e){}render(1)}
 // ---- arquivo ----
 let _dl;const dls=()=>_dl||(_dl=window.claude&&window.claude.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(undefined));
-async function baixa(filename,data,mime){const d=await dls();if(d){try{await d.save({filename,data});aviso('Arquivo pronto: '+filename)}catch(e){aviso('O arquivo não foi salvo. Tente de novo.')}return}
+// botão voltar do celular (aplicativo): 1 quando fechou algo ou voltou ao Painel
+function voltaTela(){if(TP){AC.pulatempo();return 1}if(TU){fechaTut();return 1}if($('#dlg').open){fechaD();return 1}if(!P&&G&&U.v!=='painel'){vai('painel');return 1}return 0}
+async function baixa(filename,data,mime){if(window.QDApp)return QDApp.salva(filename,mime,data);const d=await dls();if(d){try{await d.save({filename,data});aviso('Arquivo pronto: '+filename)}catch(e){aviso('O arquivo não foi salvo. Tente de novo.')}return}
  if(d===null){try{await navigator.clipboard.writeText(data);aviso('Esta página não pode baixar arquivos. O conteúdo foi copiado: cole num arquivo de texto.')}catch(e){aviso('Não foi possível baixar nem copiar aqui.')}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);aviso('Arquivo baixado: '+filename)}
 // arquivos de fora nunca trazem marcação para a página

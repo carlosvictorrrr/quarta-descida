@@ -4,6 +4,16 @@
 
 Jogo de técnico de futebol americano que roda no navegador, em português. Não precisa instalar nem compilar: basta abrir `index.html` em um servidor de arquivos ou no GitHub Pages.
 
+## Aplicativo para Android
+
+[Baixar quarta-descida.apk](https://carlosvictorrrr.github.io/quarta-descida/quarta-descida.apk) (Android 8 ou mais novo). O jogo vai inteiro dentro do aplicativo e abre sem internet. Com internet, ele busca sozinho as versões novas e as logos publicadas neste site, sem precisar instalar outro APK.
+
+Para montar outro APK, aumente o número em `android/versao.txt` e use a mesma chave de assinatura, que não fica neste repositório:
+
+```bash
+android/monta.sh quarta-descida.jks quarta-descida.apk
+```
+
 ## Logos, estádios e jogadores para todos
 
 1. No site, abra **Times e logos**.
