@@ -34,7 +34,7 @@ class Partida{
    for(const p of PK)if(!d[p].length){const alt=L.dep[p][0]||L.dep.WR[0];d[p]=[{...alt,o:48,a:POS[p].at.map(()=>48),en:100}]}
    const at=(p,k,n=POS[p].st)=>med(d[p].slice(0,n),x=>x.a[k]*(efe(x)/x.o));
    const ea=ESQ_A[T.of],ed=ESQ_D[T.df],fa=(encaixe(ea,d)-50)/50,fd=(encaixe(ed,d)-50)/50;
-   const rb=d.RB[0],bo=L.bo||0,bd=L.bd||0;
+   const rb=d.RB[0],sc=L.sc,bo=(L.bo||0)+(sc?(T.of===sc.of.k?sc.of.m:sc.of.o):0),bd=(L.bd||0)+(!sc||T.df==='dime'?0:T.df===sc.df.k?sc.df.m:sc.df.o);
    return{d,fa,fd,qb:d.QB[0],rb,
     qbP:at('QB',0)*.45+at('QB',1)*.55+bo,arm:at('QB',2),mob:at('QB',3),
     olP:at('OT',0)*.5+at('OG',1)*.33+at('C',0)*.17+bo*.6,olR:at('OT',1)*.35+at('OG',0)*.42+at('C',1)*.23+bo*.6,

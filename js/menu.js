@@ -37,7 +37,7 @@ const DICAS = {
   'clube|fin': ['Finanças', 'Mexa na barra do ingresso e veja na hora a satisfação da torcida, o público e a renda.'],
   'clube|obras': ['Estrutura', 'Cada obra custa caixa uma vez e ajuda por muitos anos.'],
   'clube|contr': ['Contratos', 'A projeção mostra quanto do teto já está gasto nos próximos anos. Reestruturar alivia agora e custa mais depois.'],
-  'clube|com': ['Comissão técnica', 'Quanto maior a nota, melhor o time joga e evolui. Trocar alguém custa metade do salário dele.'],
+  'clube|com': ['Comissão técnica', 'Cada coordenador tem um esquema e um estilo. Jogar no esquema dele rende mais e aumenta o entrosamento. Os melhores acabam chamados para comandar outro time.'],
   'clube|patr': ['Patrocínio', 'O valor fixo entra um pouco por semana, então assine cedo. Se não gostar das marcas, busque outras.'],
   'clube|uni': ['Uniformes', 'Escolha os de casa e de fora ou monte o seu. A cor da camisa vai para os botões no campo.'],
   'carreira|eu': ['Sua carreira', 'Vencer aumenta a sua reputação, e com ela chegam propostas de times maiores.'],
