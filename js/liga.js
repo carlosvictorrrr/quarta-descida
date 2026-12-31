@@ -27,7 +27,7 @@ function numera(p){const us=new Set(elenco(p.t).filter(x=>x!==p).map(x=>x.num));
 function ordAuto(t,poupa){const d={};const es=naAtiva(t.i);for(const pos of PK)d[pos]=es.filter(p=>p.pos===pos).sort((a,b)=>(b.o*(poupa?.7+.3*b.en/100:1))-(a.o*(poupa?.7+.3*a.en/100:1))).map(p=>p.id);t.dep=d}
 function acertaDep(t){if(!t.dep)return ordAuto(t);const es=naAtiva(t.i);for(const pos of PK){const ids=new Set(es.filter(p=>p.pos===pos).map(p=>p.id));const L=(t.dep[pos]||[]).filter(i=>ids.has(i));for(const p of es)if(p.pos===pos&&!L.includes(p.id)){let k=L.length;while(k>0&&Pj(L[k-1]).o<p.o&&k>POS[pos].st)k--;L.splice(k,0,p.id)}t.dep[pos]=L}}
 function lado(i){const t=T(i);if(t.i!==G.eu||t.auto)ordAuto(t,true);else acertaDep(t);const dep={};for(const pos of PK)dep[pos]=t.dep[pos].map(Pj);const s=t.staff;
-  const dif=i===G.eu?[1.6,0,-1.4][G.op.dif]:0;
+  const dif=i===G.eu?[1.6,0,-2.1][G.op.dif]:0;
   return{t,dep,tat:t.i===G.eu?JSON.parse(JSON.stringify(t.tat)):t.tat,bo:(s.oc.q-60)*.045,bd:(s.dc.q-60)*.045,be:(s.st.q-60)*.1+(typeof bonusST==='function'?bonusST(s.st):0),sc:typeof ladoC==='function'?ladoC(s):null,hab:dif+(typeof forcaPer==='function'?forcaPer(i):0),med:t.obra.med}}
 let _fc=null;
 function forcaT(i){if(!_fc){const L=G.ts.map(t=>{const es=naAtiva(t.i),b={};for(const p of es)(b[p.pos]=b[p.pos]||[]).push(p.o);const m=(pos,n)=>{const l=(b[pos]||[]).sort((x,y)=>y-x).slice(0,n);while(l.length<n)l.push(50);return l.reduce((a,c)=>a+c,0)/n};
@@ -271,7 +271,7 @@ function assume(i){if(typeof viraReservas==='function'){viraReservas();timeTrein
 function conquistas(j,win,my,ot){const c=G.tec.conq,s=(k)=>{if(!c[k]){c[k]=G.ano;msg('Conquista',CONQ[k][0],CONQ[k][1])}};if(!win)return;s('v1');if(ot===0)s('shut');if(my>=50)s('p50');if(my-ot>=30)s('gol');if(j.ot)s('ot');if(j.s>18)s('po');if(j.s===21)s('conf');if(meu().v>=13)s('v13');if(meu().v===17)s('inv');if(G.tec.v>=50)s('c50');if(j.box&&j.box.some(x=>(x.i===0?j.h:j.a)===G.eu&&(x.s.py||0)>=400))s('py4')}
 const CONQ={v1:['Primeira vitória','Venceu o primeiro jogo da carreira'],shut:['Nada passa','Venceu sem sofrer pontos'],p50:['Meia centena','Marcou 50 pontos ou mais num jogo'],gol:['Atropelo','Venceu por 30 pontos ou mais'],ot:['Nervos de aço','Venceu na prorrogação'],py4:['Aéreo','Um QB seu passou de 400 jardas num jogo'],v13:['Máquina','13 vitórias na temporada regular'],inv:['Temporada perfeita','17 vitórias e nenhuma derrota'],po:['Janeiro é nosso','Venceu um jogo de playoffs'],conf:['Rumo ao Super Bowl','Venceu a final de conferência'],sb:['Campeão','Venceu o Super Bowl'],c50:['Estrada longa','50 vitórias na carreira']};
 function noticia(t,x,k,j){G.news.unshift({t,x,k,j,ano:G.ano,s:G.sem});if(G.news.length>120)G.news.pop()}
-function msg(de,t,x,ac){G.inbox.unshift({id:R().toString(36).slice(2),de,t,x,ac,s:G.sem,ano:G.ano,l:0});if(G.inbox.length>80)G.inbox.pop()}
+function msg(de,t,x,ac){if(typeof agrupaMsg==='function'&&agrupaMsg(de,t,x))return;G.inbox.unshift({id:R().toString(36).slice(2),de,t,x,ac,s:G.sem,ano:G.ano,l:0});if(G.inbox.length>80)G.inbox.pop()}
 // ---- mercado ----
 function podeAssinar(i,sal){return espaco(i)>=sal&&(elenco(i).length<53||G.fase==='off')}
 function dispensa(p){if(typeof saiuPer==='function')saiuPer(p);const t=T(p.t),m=custoDisp(p);prende(t,m);soltaRe(p);delete p.ir;p.t=-1;p.lst=0;p.anos=0;mexeu();return m}
@@ -308,10 +308,12 @@ function interesse(p,sal,anos,i=G.eu){const pd=pedida(p,i);let r=sal/pd;if(p.ida
 function respProposta(p,sal,anos){const r=interesse(p,sal,anos);if(r>=1)return{ok:1};if(r>.93&&R()<(typeof cedePer==='function'?cedePer(p):.4))return{ok:1};return{ok:0,c:Math.round(pedida(p)*(1+(anos===1&&p.o>75?.05:0))*10)/10}}
 const nec=(i,pos)=>{const L=elenco(i).filter(p=>p.pos===pos).sort((a,b)=>b.o-a.o),st=POS[pos].st;return{n:L.length,b:L.length>=st?L.slice(0,st).reduce((s,p)=>s+p.o,0)/st:45,p:L[st-1]?L[st-1].o:40}};
 function trocaVale(i,dou,rec){// IA i: recebe "dou" (do usuário), entrega "rec"
- const v=(x,rece)=>x.r?valorPick(x.r,x.o):valor(x)*(rece?(1+cl((x.o-nec(i,x.pos).p)*.025,-.35,.3)):(x.o>=nec(i,x.pos).p?1.12:.95));
+ // na temporada, quem briga por título não vende titular barato; reserva pronto que não jogaria vale menos
+ const briga=G.fase!=='off'&&forcaT(i).rk<=12?.13:0;
+ const v=(x,rece)=>{if(x.r)return valorPick(x.r,x.o);const n=nec(i,x.pos).p;return valor(x)*(rece?(1+cl((x.o-n)*.025,-.35,.3))*(x.o<n-4&&x.pot<n?.7:1):x.o>=n?1.12+briga+(x.o>=88?.1:0):.95)};
  const ord=(L,f)=>L.map(f).sort((a,b)=>b-a).reduce((s,a,k)=>s+a*Math.pow(.86,k),0);
  return{g:ord(dou,x=>v(x,true)),p:ord(rec,x=>v(x,false))}}
-function avaliaTroca(i,dou,rec){const{g,p}=trocaVale(i,dou,rec);const jd=dou.filter(x=>!x.r),jr=rec.filter(x=>!x.r);const m=[1.02,1.1,1.2][G.op.dif];
+function avaliaTroca(i,dou,rec){const{g,p}=trocaVale(i,dou,rec);const jd=dou.filter(x=>!x.r),jr=rec.filter(x=>!x.r);const m=[1.02,1.12,1.3][G.op.dif];
  const ei=espaco(i)+jr.reduce((s,x)=>s+x.sal,0)-jd.reduce((s,x)=>s+x.sal,0),eu=espaco(G.eu)+jd.reduce((s,x)=>s+x.sal-(viraAno()?0:adiado(x)),0)-jr.reduce((s,x)=>s+x.sal,0);
  if(!dou.length||!rec.length)return{ok:0,m:'Escolha o que cada lado entrega.'};
  if(eu<0)return{ok:0,m:'O seu time estoura o teto salarial com essa troca.'};if(ei<0)return{ok:0,m:`${T(i).no} não tem espaço no teto salarial.`};

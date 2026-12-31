@@ -60,6 +60,7 @@ const confere = (c, m) => { if (!c) { falhas.push(m); console.log('FALHOU:', m);
   await p.evaluate(() => AC.ir('painel')); await espera(50); await foto('o-balanco', 1); await largura('balanco');
   await p.evaluate(() => { const v = {}; for (const k of ['tds', 'nt', 'rt_', 'fm', 'py']) { U.stat = k; v[k] = vStats().length; } return v; });
   await p.click('.topo [data-a=jogar]'); await espera(100);
+  if (await p.evaluate(() => (G.decC || []).length)) { confere(await p.evaluate(() => G.et === 'balanco'), 'o balanço espera a resposta sobre os coordenadores'); while (await p.$('[data-a=cdec]')) { await p.click('[data-a=cdec]'); await espera(60); } await p.click('.topo [data-a=jogar]'); await espera(100); }
   confere(await p.evaluate(() => G.et) === 'draft', 'draft logo depois do balanço');
   if (await p.$('[data-a=dvez]')) await p.click('[data-a=dvez]'); await espera(100); await foto('o-draft', 0); await largura('draft');
   await p.click('[data-a=dpick]'); await espera(100);
