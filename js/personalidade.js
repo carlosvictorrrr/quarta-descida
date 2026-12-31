@@ -23,14 +23,14 @@ const comPer = (i, k) => elenco(i).filter(p => perDe(p) === k && titular(p) && !
 // ---- efeitos no jogo ----
 const pedePer = (p, i) => { const k = perDe(p); return k === 'leal' ? (p.t === i ? .9 : 1) : k === 'negociador' ? 1.1 : k === 'ambicioso' ? (pct(T(i)) >= .55 ? .95 : pct(T(i)) < .4 && T(i).v + T(i).d > 3 ? 1.1 : 1) : k === 'popular' ? 1.03 : 1; };
 const cedePer = p => ({ leal: .7, negociador: .12 }[perDe(p)] ?? .4);
-const treinoPer = p => perDe(p) === 'trabalhador' ? 1.25 : comPer(p.t, 'lider').some(l => l.pos === p.pos && l.id !== p.id) ? 1.12 : 1;
+const treinoPer = p => perDe(p) === 'trabalhador' ? 1.25 : comPer(p.t < 0 ? G.eu : p.t, 'lider').some(l => l.pos === p.pos && l.id !== p.id) ? 1.12 : 1;
 // clima do vestiário: titulares pesam o dobro. Vale até 0,7 ponto de força na partida
 function vestiario(i = G.eu) { let s = 0, w = 0; for (const p of elenco(i)) { const k = titular(p) ? 2 : 1; s += p.mor * k; w += k; } return w ? Math.round(s / w) : 70; }
 const forcaVest = v => cl((v - 70) * .03, -.7, .7);
 function forcaPer(i) { return (i === G.eu ? forcaVest(vestiario(i)) : 0) + (G.fase === 'po' ? Math.min(3, comPer(i, 'decisivo').length) * .25 : 0); }
 // mudança de moral de uma semana. r: 1 vitória, -1 derrota, 0 sem jogo
 function moralSemana(p, r, nl) {
-  const k = perDe(p), st = titular(p); let a = st ? .7 : p.o >= (k === 'ambicioso' ? 70 : 74) ? -2.700 : 0, b = r > 0 ? 1.6 : r < 0 ? -2.1 : 0;
+  const k = perDe(p), st = titular(p); let a = p.inj > 0 || p.ir ? 0 : st ? .7 : p.o >= (k === 'ambicioso' ? 70 : 74) ? -2.700 : 0, b = r > 0 ? 1.6 : r < 0 ? -2.1 : 0;
   if (k === 'trabalhador' && !st) a = 0; if (k === 'negociador' && p.exp > 3 && (p.re ? p.re.b : p.sal) < salMerc(p) * .75) a -= .9; if (k === 'ambicioso') b *= 1.8; let d = a + b; if (k === 'intenso') d *= 1.6; if (k === 'tranquilo') d *= .45; if (k === 'leal' && d < 0) d *= .5; if (k !== 'lider') d += nl * .3; return d + (64 - p.mor) * .035;
 }
 function semanaPers(r) {
