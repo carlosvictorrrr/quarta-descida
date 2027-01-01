@@ -41,13 +41,14 @@ function dAvanca() {
 }
 async function avancaAte(k) {
   const d = destinosAv().find(x => x.k === k); if (!d || AV) return; if (problemas().length) { cuidaAux('les'); cuidaAux('vagas'); if (problemas().length) { fechaD(); return jogar(); } } if (evLigado() && evAtual() && !paradaLeve()) G.ev = null; if (evLigado() && evAtual()) { fechaD(); return evPendente(() => { dAvanca(); }); }
-  const eu = AV = { para: 0 }, v0 = [meu().v, meu().d, meu().e], D_ = $('#dlg'); dlg(`<div><h2>${d.n}</h2><span>${d.d}</span></div>`, '<ol id="avl" class="avl" aria-live="polite"></ol><div class="li" id="avb">' + b('avpara', 'Parar') + '</div>'); const fecha = () => { eu.para = 1; }; D_.addEventListener('close', fecha, { once: true }); let m = null;
+  const eu = AV = { para: 0 }, v0 = [meu().v, meu().d, meu().e], D_ = $('#dlg'); dlg(`<div><h2>${d.n}</h2><span>${d.d}</span></div>`, (semCampo() ? '' : palcoAv()) + '<ol id="avl" class="avl" aria-live="polite"></ol><div class="li" id="avb">' + b('avpara', 'Parar') + '</div>'); const fecha = () => { eu.para = 1; }; D_.addEventListener('close', fecha, { once: true }); let m = null;
   while (!eu.para && G.sem < d.s && G.fase !== 'off' && !G.demitido) {
-    const s = G.sem, a = fotoAv(), j = jogoDe(G.eu); fechaSemana(); const w = j && j.d ? venc(j) : -2, meuP = j && (j.h === G.eu ? [j.hs, j.as] : [j.as, j.hs]), l = $('#avl');
+    const s = G.sem, a = fotoAv(), { j, m: mm } = fechaVendo(); await cenaSemana(j, mm, s, eu); const w = j && j.d ? venc(j) : -2, meuP = j && (j.h === G.eu ? [j.hs, j.as] : [j.as, j.hs]), l = $('#avl');
     if (l && D_.open) { l.insertAdjacentHTML('beforeend', `<li class="${w === G.eu ? 'v' : w === -1 ? 'e' : w === -2 ? 'f' : 'd'}"><span>${s > 18 ? nomeSem(s) : s}</span> ${w === -2 ? (s > 18 ? 'Sem jogo do seu time' : 'Folga') : `${w === G.eu ? 'Vitória sobre' : w === -1 ? 'Empate com' : 'Derrota para'} o ${esc(T(j.h === G.eu ? j.a : j.h).no)}, ${meuP[0]} a ${meuP[1]}`}</li>`); l.lastElementChild.scrollIntoView({ block: 'nearest' }); }
-    m = motivoParar(a); if (m) break; if (!calmo()) await dorme(330); else await dorme(0);
+    m = motivoParar(a); if (m) break; await dorme(semCampo() ? 0 : 60);
   }
   D_.removeEventListener('close', fecha); AV = null; autosave(); U.v = 'painel'; render(1); if (!D_.open) return; const t = meu(), n = [t.v - v0[0], t.d - v0[1], t.e - v0[2]], falta = !G.demitido && G.fase !== 'off' && destinosAv().some(x => x.k === k) && G.sem < d.s;
+  const pal = document.querySelector('.avp .seg'); if (pal) pal.remove();
   $('#avb').outerHTML = `<div class="avf"><p><b>${G.fase === 'off' || G.demitido ? '' : `${nomeSem(G.sem)}. `}${n[0] + n[1] + n[2] ? `Nesse trecho: ${n[0]} vitória${n[0] === 1 ? '' : 's'} e ${n[1]} derrota${n[1] === 1 ? '' : 's'}${n[2] ? `, ${n[2]} empate${n[2] > 1 ? 's' : ''}` : ''}.` : ''}</b></p>${m ? `<p>${esc(m[0])}</p>` : G.sem >= d.s ? '<p>Chegou aonde você pediu.</p>' : ''}<div class="li">${m ? b('avir', m[3], `${m[1]}~${m[2]}`, 'go') : ''}${falta ? b('avvai', 'Continuar avançando', k, m ? '' : 'go') : ''}${b('fecha', 'Fechar')}</div></div>`; const f = $('.avf button'); if (f) f.focus();
 }
 function acoesRitmo() {

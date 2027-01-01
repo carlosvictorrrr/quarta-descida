@@ -45,7 +45,7 @@ let posM = 0, adianta = false;   // adianta: os sons da partida já foram pedido
 function entraMusica(A, b) {
   const c = A.c, t = c.currentTime + .05, x = tocaPronto(A, b, t, .0001, true, posM % VOLTA_M); x.g.connect(A.m); x.g.gain.setValueAtTime(.0001, t); x.g.gain.linearRampToValueAtTime(volMus(), t + 2.5); return { c, g: x.g, s: x.s, t0: t - posM };
 }
-const deveTocar = () => SOM.mus && !P && !HL && !document.hidden;
+const deveTocar = () => SOM.mus && !P && !HL && !SIM && !document.hidden;
 function pulsoMusica() {
   if (!deveTocar()) { if (MU) paraMusica(); return; } if (!liberado) return; const A = ligaAudio('mus'); if (!A || A.c.state !== 'running') return;
   if (MU && MU.c === A.c) return; const b = PRONTOS.musica; if (b && b.volta) { MU = entraMusica(A, b); if (!adianta && SOM.on) { adianta = true; setTimeout(() => { assaAmb().then(assaFestas); }, 1500); } } else if (!FAZENDO.musica && !NAO_DEU.musica) assaMusica();

@@ -83,7 +83,7 @@ class Campo{
    if(e.tov==='fum'){const u=b[b.length-1];b.push([1,fim+j(3),cl(u[2]+j(8),2,51),0])}}
   const lerp=(q,t)=>{let i=0;while(i<q.length-1&&q[i+1][0]<t)i++;const a=q[i],z=q[Math.min(i+1,q.length-1)];if(a===z||t<=a[0])return a;const u=cl((t-a[0])/((z[0]-a[0])||1),0,1);return a.map((v,k)=>v+(z[k]-v)*u)};
   const big=bigDe(e),qt=quemLucra(e,m);
-  return new Promise(ok=>{const t0=performance.now(),ex=big?ms*(e.td?.8:.4):0;let fim_=false;const q=n=>{if(fim_)return;const u=Math.min(1,(n-t0)/ms);const bb=lerp(b,u);this.mira(bb[1]);this.est={los:e.pat||t==='kick'?null:los,fd,pl:tr.map((z,k)=>{const v=lerp(z,u);return{i:F[k].i,n:F[k].n,x:v[1],y:v[2]}}),b:{x:bb[1],y:bb[2],z:bb[3]}};this.faixa=u>=1&&big?{t:big,c:this.t[qt].c1,d:this.t[qt].c2}:null;this.pinta();if(n-t0<ms+ex+ms*.12)this.raf=requestAnimationFrame(q);else{fim_=true;this.faixa=null;ok()}};this.raf=requestAnimationFrame(q);
+  return new Promise(ok=>{const t0=performance.now(),ex=big?ms*(e.td?.8:.4):0;let fim_=false;const q=n=>{if(fim_)return;const u=this.pressa?1:Math.min(1,(n-t0)/ms);const bb=lerp(b,u);this.mira(bb[1]);this.est={los:e.pat||t==='kick'?null:los,fd,pl:tr.map((z,k)=>{const v=lerp(z,u);return{i:F[k].i,n:F[k].n,x:v[1],y:v[2]}}),b:{x:bb[1],y:bb[2],z:bb[3]}};this.faixa=u>=1&&big?{t:big,c:this.t[qt].c1,d:this.t[qt].c2}:null;this.pinta();if(n-t0<ms+ex+ms*.12&&!this.pressa)this.raf=requestAnimationFrame(q);else{fim_=true;this.faixa=null;ok()}};this.raf=requestAnimationFrame(q);
    setTimeout(()=>{if(!fim_){fim_=true;cancelAnimationFrame(this.raf);this.faixa=null;ok()}},ms*2.1+400)})}
  fim(){this.morto=true;cancelAnimationFrame(this.lp);cancelAnimationFrame(this.raf);this.ro.disconnect()}
 }
