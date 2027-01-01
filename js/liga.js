@@ -144,7 +144,7 @@ function clima(t,s){if(t.dome)return{k:'coberto',n:'Estádio coberto',g:21};cons
  if(r>.91)return{k:'vento',n:'Vento forte',vento:1,g};if(r>.865&&g<22)return{k:'nevoa',n:'Neblina',nevoa:1,g};
  if(g>=30)return{k:'calor',n:'Calor forte',calor:1,g};if(r>.68)return{k:'nublado',n:'Nublado',g};if(g<=3)return{k:'frio',n:'Frio intenso',g};return{k:'limpo',n:'Tempo aberto',g}}
 // ---- temporada ----
-function abreTemporada(){for(const p of elenco(G.eu)){p.mor=Math.round(66+(p.mor-66)*.55);delete p.prom}const rk=G.ultRank||G.ord0;
+function abreTemporada(){if(typeof fechaRelatorio==='function')fechaRelatorio(G.ano-1);for(const p of elenco(G.eu)){p.mor=Math.round(66+(p.mor-66)*.55);delete p.prom}const rk=G.ultRank||G.ord0;
  G.jogos=calendario(G.ano,rk).map((j,i)=>({...j,id:i,cl:clima(T(j.h),j.s)}));G.sem=1;G.ds=0;G.fase='reg';G.rep0={a:G.ano,t:G.eu,v:Math.round(G.tec.rep)};if(typeof marcaTemporada==='function')marcaTemporada();
  for(const t of G.ts){t.v=t.d=t.e=0;t.ms=null;t.fin={};t.pf=0;t.seed=0;if(!t.fc)t.fc=forcaT(t.i).tot}
  for(const p of Object.values(G.ps)){p.s={};p.inj=0;p.en=100}
@@ -198,9 +198,9 @@ function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoS
  const mj=js.find(j=>j.h===G.eu||j.a===G.eu),pv=mj?(mj.h===G.eu?chanceV(mj):1-chanceV(mj)):0;
  js.forEach(j=>grava(j,ms&&ms.get(j.id)||simula(j)));mexeu();
  // energia, lesões, finanças
- for(const p of Object.values(G.ps)){if(p.t<0)continue;const t=T(p.t);if(p.inj>0){p.inj--;if(!p.inj){p.en=78;if(p.t===G.eu&&!p.ir)msg('Departamento médico',`${p.n} está de volta`,`${p.n} foi liberado e pode jogar na próxima semana.`)}}
+ for(const p of Object.values(G.ps)){if(p.t<0)continue;const t=T(p.t);if(p.inj>0){p.inj--;if(!p.inj){delete p.rh;p.en=78;if(p.t===G.eu&&!p.ir)msg('Departamento médico',`${p.n} está de volta`,`${p.n} foi liberado e pode jogar na próxima semana.`)}}
   p.en=cl(p.en+11+t.obra.med*1.1+(t.staff.pf.q-60)*.09+(jogoDe(p.t,s)?0:16),30,100)}
- for(const t of G.ts){const x=1/18,cr=G.teto/TETO0;if(s<=18){lanca(t,'Direitos de TV',352*cr*x);lanca(t,'Loja e sócios',(14+t.mk*3.2+t.tor*.22)*x);lanca(t,'Salários',-(folha(t.i)+(t.morto||0))*x);lanca(t,'Comissão técnica',-Object.values(t.staff).reduce((a,b)=>a+b.sal,0)*x);lanca(t,'Operação',-(238*cr+Object.values(t.obra).reduce((a,b)=>a+b,0)*2.6)*x);if(t.i!==G.eu){lanca(t,'Patrocínio',(30+t.mk*4)*x);t.caixa=cl(t.caixa,15,400)}}
+ for(const t of G.ts){const x=1/18,cr=G.teto/TETO0;if(s<=18){lanca(t,'Direitos de TV',352*cr*x);lanca(t,'Loja e sócios',(14+t.mk*3.2+t.tor*.22)*x);lanca(t,'Salários',-(folha(t.i)+(t.morto||0))*x);lanca(t,'Comissão técnica',-Object.values(t.staff).reduce((a,b)=>a+b.sal,0)*x);lanca(t,'Operação',-(238*cr+Object.values(t.obra).reduce((a,b)=>a+b,0)*2.6)*x);if(t.i===G.eu&&typeof manutencao==='function'){lanca(t,'Manutenção',-manutencao(t)*cr*x);lanca(t,'Repasse da liga',repasseLiga(t)*cr*x)}if(t.i!==G.eu){lanca(t,'Patrocínio',(30+t.mk*4)*x);t.caixa=cl(t.caixa,15,400)}}
   if(t.i===G.eu&&G.patr&&s<=18)lanca(t,'Patrocínio',G.patr.f*x)}
  if(mj&&mj.d){G.jb=null;G.rouco=0;const w=venc(mj),win=w===G.eu,t=meu(),k=G.tec;if(w<0){k.e++;}else win?k.v++:k.d++;
   pagaPat(mj);
@@ -211,7 +211,7 @@ function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoS
  const des=js.filter(j=>j!==mj&&j.d);const zeb=des.map(j=>({j,p:venc(j)===j.h?chanceV(j):1-chanceV(j)})).sort((a,b)=>a.p-b.p)[0];if(zeb&&zeb.p<.33&&venc(zeb.j)>=0){const j=zeb.j,w=venc(j);noticia(`Zebra: ${T(w).no} derruba ${T(w===j.h?j.a:j.h).no}`,`Placar final: ${T(j.a).ab} ${j.as}, ${T(j.h).ab} ${j.hs}.`,'liga',j.id)}
  recordes(js);if(typeof marcasSemana==='function')marcasSemana();
  // moral
- if(typeof semanaCoord==='function'&&G.fase!=='off')semanaCoord(!mj||venc(mj)<0?0:venc(mj)===G.eu?1:-1,s);if(typeof semanaPers==='function'&&G.fase!=='off')semanaPers(!mj||venc(mj)<0?0:venc(mj)===G.eu?1:-1);
+ if(typeof semanaPch==='function')semanaPch(mj,s,pv);if(meu().caixa<0)meu().dir=cl(meu().dir-.8,0,100);if(typeof semanaCoord==='function'&&G.fase!=='off')semanaCoord(!mj||venc(mj)<0?0:venc(mj)===G.eu?1:-1,s);if(typeof semanaPers==='function'&&G.fase!=='off')semanaPers(!mj||venc(mj)<0?0:venc(mj)===G.eu?1:-1);
  G.obs+=2+meu().obra.olh+Math.round((meu().staff.ol.q-55)/12);
  if(s<=9)propostasIA();if(typeof treinaRivais==='function'&&s<=18)treinaRivais();if(typeof premiaSemana==='function'){if(s<=18)premiaSemana(s);if(s===PB_FIM)anunciaPB()}if(typeof semanaTT==='function'&&G.fase!=='off')semanaTT();aiSemana();
  if(s>=8&&s<18&&G.op.dem&&meu().dir<7&&!(G.modoC==='ini'&&!G.tec.h.length))return demite('A diretoria perdeu a confiança no seu trabalho.');
@@ -251,7 +251,7 @@ function fimTemporada(){const f=G.jogos.find(j=>j.s===22),c=venc(f),v=c===f.h?f.
  msg('Diretoria',ok?'Meta cumprida':'Meta não cumprida',ok?`A meta era ${G.meta.n.toLowerCase()} e o time chegou lá.`:`A meta era ${G.meta.n.toLowerCase()}. A diretoria esperava mais.`);
  for(const p of Object.values(G.ps)){if(p.s.j){p.c=p.c||{};for(const c of['py','pt','ry','rt','rc','cy','ct','sk','in','fm','dt'])if(p.s[c])p.c[c]=(p.c[c]||0)+p.s[c];p.h.unshift({ano:G.ano,t:p.t,j:p.s.j,x:resumoS(p),nt:Math.round(mediaN(p)*10)/10,o:p.o});if(p.h.length>16)p.h.pop()}}
  if(typeof marcasTec==='function'&&G.mel)marcasTec();
- pagaPatFim(ok,c===G.eu);if(typeof fechaResumo==='function')try{fechaResumo()}catch(e){console.warn('Resumo:',e.message)}
+ if(typeof metaPch==='function')metaPch(ok,nv);pagaPatFim(ok,c===G.eu);if(typeof relatorioF==='function')msg('Finanças',`Relatório de ${G.ano}`,txRel(relatorioF())+'.','ingresso');if(typeof fechaResumo==='function')try{fechaResumo()}catch(e){console.warn('Resumo:',e.message)}
  // ordem do draft
  const S=resumo(),fase=i=>{const g=G.jogos.filter(j=>j.s>18&&j.d&&(j.h===i||j.a===i));if(!g.length)return T(i).seed?1:0;return i===c?9:Math.max(...g.map(j=>j.s))};
  G.ordD=[...G.ts].sort((a,b)=>fase(a.i)-fase(b.i)||S[a.i].p-S[b.i].p||S[a.i].pp-S[a.i].pc-(S[b.i].pp-S[b.i].pc)).map(t=>t.i);
@@ -271,7 +271,7 @@ function assume(i){if(typeof viraReservas==='function'){viraReservas();timeTrein
 function conquistas(j,win,my,ot){const c=G.tec.conq,s=(k)=>{if(!c[k]){c[k]=G.ano;msg('Conquista',CONQ[k][0],CONQ[k][1])}};if(!win)return;s('v1');if(ot===0)s('shut');if(my>=50)s('p50');if(my-ot>=30)s('gol');if(j.ot)s('ot');if(j.s>18)s('po');if(j.s===21)s('conf');if(meu().v>=13)s('v13');if(meu().v===17)s('inv');if(G.tec.v>=50)s('c50');if(j.box&&j.box.some(x=>(x.i===0?j.h:j.a)===G.eu&&(x.s.py||0)>=400))s('py4')}
 const CONQ={v1:['Primeira vitória','Venceu o primeiro jogo da carreira'],shut:['Nada passa','Venceu sem sofrer pontos'],p50:['Meia centena','Marcou 50 pontos ou mais num jogo'],gol:['Atropelo','Venceu por 30 pontos ou mais'],ot:['Nervos de aço','Venceu na prorrogação'],py4:['Aéreo','Um QB seu passou de 400 jardas num jogo'],v13:['Máquina','13 vitórias na temporada regular'],inv:['Temporada perfeita','17 vitórias e nenhuma derrota'],po:['Janeiro é nosso','Venceu um jogo de playoffs'],conf:['Rumo ao Super Bowl','Venceu a final de conferência'],sb:['Campeão','Venceu o Super Bowl'],c50:['Estrada longa','50 vitórias na carreira']};
 function noticia(t,x,k,j){G.news.unshift({t,x,k,j,ano:G.ano,s:G.sem});if(G.news.length>120)G.news.pop()}
-function msg(de,t,x,ac){if(typeof agrupaMsg==='function'&&agrupaMsg(de,t,x))return;G.inbox.unshift({id:R().toString(36).slice(2),de,t,x,ac,s:G.sem,ano:G.ano,l:0});if(G.inbox.length>80)G.inbox.pop()}
+function msg(de,t,x,ac){if(de==='Conquista'&&typeof ganhaP==='function')ganhaP(1,`Conquista: ${t}`);if(typeof agrupaMsg==='function'&&agrupaMsg(de,t,x))return;G.inbox.unshift({id:R().toString(36).slice(2),de,t,x,ac,s:G.sem,ano:G.ano,l:0});if(G.inbox.length>80)G.inbox.pop()}
 // ---- mercado ----
 function podeAssinar(i,sal){return espaco(i)>=sal&&(elenco(i).length<53||G.fase==='off')}
 function dispensa(p){if(typeof saiuPer==='function')saiuPer(p);const t=T(p.t),m=custoDisp(p);prende(t,m);soltaRe(p);delete p.ir;p.t=-1;p.lst=0;p.anos=0;mexeu();return m}

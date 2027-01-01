@@ -11,7 +11,7 @@ const icm = (k, w = 24) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" 
 function avisosMenu() { const n = G.inbox.filter(m => !m.l).length, P_ = (G.prop || []).length; return { ini: n, merc: P_, time: (G.ttp ? 1 : 0) + (G.fase !== 'off' && problemas().length ? 1 : 0), msgs: n, mercado: P_ }; }
 const selo_n = n => n ? `<span class="n">${n > 99 ? '99+' : n}</span>` : '';
 function menuTopo(av) {
-  const g0 = grupoDe(U.v), bt = (k, ic) => `<button data-a="ir" data-x="${k}" ${U.v === k ? 'aria-current="page"' : ''} ${ic ? `class="nic" title="${PAGS[k]}"` : ''}>${ic ? icm(k, 23) : ''}<span class="ntx">${PAGS[k]}</span>${k === 'msgs' || k === 'mercado' ? selo_n(av[k]) : ''}</button>`;
+  const g0 = grupoDe(U.v), bt = (k, ic) => `<button data-a="ir" data-x="${k}" ${U.v === k || (k === 'guia' && U.v === 'novid') ? 'aria-current="page"' : ''} ${ic ? `class="nic" title="${PAGS[k]}"` : ''}>${ic ? icm(k, 23) : ''}<span class="ntx">${PAGS[k]}</span>${k === 'msgs' || k === 'mercado' ? selo_n(av[k]) : ''}</button>`;
   return `<nav class="nav" aria-label="Telas"><div class="in">${GRUPOS_M.map(([g, n, L]) => `<div class="ng ${g === g0 ? 'at' : ''}" role="group" aria-label="${n}">${L.filter(k => k !== 'guia' && k !== 'opcoes').map(k => bt(k)).join('')}</div>`).join('')}<div class="ng ut ${g0 === 'ini' ? 'at' : ''}">${bt('guia', 1)}${bt('opcoes', 1)}</div><img class="marca" src="img/logo.svg" alt="Quarta Descida"></div></nav>`;
 }
 function menuBaixo(av) { const g0 = grupoDe(U.v); return `<nav class="barra" aria-label="Grupos">${GRUPOS_M.map(([g, n]) => `<button data-a="grupo" data-x="${g}" ${g === g0 ? 'aria-current="true"' : ''}><span class="bi">${icm(g)}${selo_n(av[g])}</span>${n}</button>`).join('')}</nav>`; }
@@ -35,7 +35,8 @@ const DICAS = {
   'mercado|trocas': ['Trocas', 'Escolha um time e marque o que cada lado entrega. A avaliação diz se eles aceitam. A janela fecha depois da semana 9.'],
   draft: ['Draft', 'Você ganha pontos de observação toda semana. Use nos calouros que interessam: as notas ficam mais exatas e a personalidade aparece.'],
   'clube|fin': ['Finanças', 'Mexa na barra do ingresso e veja na hora a satisfação da torcida, o público e a renda.'],
-  'clube|obras': ['Estrutura', 'Cada melhoria leva semanas para ficar pronta. O clube toca uma obra e uma busca de olheiros por vez, com até três melhorias por temporada.'],
+  'clube|pra': ['Pranchetas', 'São a moeda de gestão: você ganha trabalhando e vencendo, e gasta em obras, técnicos, conversas extras e agentes livres de destaque.'],
+  'clube|obras': ['Estrutura', 'Cada melhoria leva semanas para ficar pronta. O clube toca uma obra e uma busca de olheiros por vez, com até três melhorias por temporada. Custa dinheiro e pranchetas.'],
   'clube|contr': ['Contratos', 'A projeção mostra quanto do teto já está gasto nos próximos anos. Reestruturar alivia agora e custa mais depois.'],
   'clube|com': ['Comissão técnica', 'Cada coordenador tem um esquema e um estilo. Jogar no esquema dele rende mais e aumenta o entrosamento. Os melhores acabam chamados para comandar outro time.'],
   'clube|patr': ['Patrocínio', 'O valor fixo entra um pouco por semana, então assine cedo. Se não gostar das marcas, busque outras.'],

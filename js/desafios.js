@@ -28,7 +28,7 @@ const DES = {
   invicto: { n: 'Temporada perfeita', dur: 'Temporada regular', d: 'O elenco mais forte da liga é seu. Agora todos esperam que ninguém ganhe de você.', m: ['Vencer 13 jogos', 'Vencer 15 jogos', 'Terminar 17-0'], time: () => [...G.ts].sort((a, z) => forcaT(z.i).tot - forcaT(a.i).tot)[0].i, nivel: () => meu().v === 17 ? 3 : meu().v >= 15 ? 2 : meu().v >= 13 ? 1 : 0, fim: () => G.fase !== 'reg', prog: () => `Campanha ${camp(meu())}` },
   porao: { n: 'Do porão ao título', dur: 'Até 3 temporadas', d: 'O pior elenco da liga, três anos de prazo e a missão de levantar o troféu.', m: ['Ir aos playoffs', 'Chegar à final de conferência', 'Ser campeão'], time: () => [...G.ts].sort((a, z) => forcaT(a.i).tot - forcaT(z.i).tot)[0].i, anos: 3, nivel: () => campeao() || G.tec.tit ? 3 : G.jogos.some(j => j.s === 21 && (j.h === G.eu || j.a === G.eu)) ? 2 : meu().seed ? 1 : 0, fim: () => (campeao() || (G.fase === 'off' && G.tec.h.length >= 3)), prog: () => `Ano ${Math.min(3, G.tec.h.length + (G.fase === 'off' ? 0 : 1))} de 3` },
 };
-const limpaDes = () => { G.inbox = []; G.news = G.news.slice(0, 6); G.prop = []; G.ttp = null; G.ev = null; G.ds = 0; };
+const limpaDes = () => { delete G.pch; G.inbox = []; G.news = G.news.slice(0, 6); G.prop = []; G.ttp = null; G.ev = null; G.ds = 0; };
 const desOn = () => !!(G && G.des && !G.des.livre), defD = () => DES[G.des.id], desCurto = () => desOn() && !defD().anos;
 // ---- sorteio com semente: o desafio da semana começa igual para todo mundo ----
 const semente = n => () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
