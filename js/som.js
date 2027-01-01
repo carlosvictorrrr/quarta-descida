@@ -11,6 +11,23 @@ function mesa(c) {
   const n = c.sampleRate * 3, bf = c.createBuffer(1, n, c.sampleRate), d = bf.getChannelData(0); let a = 0, b = 0, e = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a = .997 * a + .03 * w; b = .963 * b + .08 * w; e = .57 * e + .3 * w; d[i] = (a * 2.2 + b * 1.4 + e + w * .12) * .5; } for (let i = 0; i < 2000; i++) { const u = i / 2000; d[i] = d[i] * u + d[n - 2000 + i] * (1 - u); }
   return { c, m, bf, amb: null };
 }
+// ---- sons prontos ----
+// Calcular tudo ao vivo pesa demais num celular e o som picota. O que é longo ou cheio de camadas é calculado uma vez, fora do tempo real, e depois só toca.
+const TAXA_P = 24000, PRONTOS = {}, FAZENDO = {}, NAO_DEU = {};
+function assa(nome, dur, f) {
+  if (PRONTOS[nome] || NAO_DEU[nome]) return Promise.resolve(PRONTOS[nome] || null); if (FAZENDO[nome]) return FAZENDO[nome]; if (!AU || typeof OfflineAudioContext !== 'function') return Promise.resolve(null);
+  return FAZENDO[nome] = (async () => { try { const c = new OfflineAudioContext(1, Math.ceil(TAXA_P * dur), TAXA_P), m = c.createGain(); m.connect(c.destination); f({ c, m, bf: AU.bf, amb: null }); return PRONTOS[nome] = await c.startRendering(); } catch (e) { NAO_DEU[nome] = 1; console.warn('Som:', nome, e.message); return null; } finally { delete FAZENDO[nome]; } })();
+}
+// emenda o fim no começo, para o laço não dar estalo. soma: a cauda continua por cima (música); senão, uma parte entra enquanto a outra sai (ruído)
+function emLaco(b, volta, soma) {
+  const n = Math.round(volta * b.sampleRate), d = b.getChannelData(0), x = d.length - n; for (let i = 0; i < x; i++) { const u = i / x; d[i] = soma ? d[i] + d[n + i] : d[i] * Math.sqrt(u) + d[n + i] * Math.sqrt(1 - u); } b.volta = volta; return b;
+}
+function tocaPronto(A, b, t, v = 1, laco, de = 0) { const s = A.c.createBufferSource(), g = A.c.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); if (laco) { s.loop = true; s.loopEnd = b.volta; } s.start(t, de); return { s, g }; }
+// comemorações que se repetem muito: nome, duração, como calcular
+const FESTAS = { tdc1: [7.2, A => { X.buzina(A, .15); X.comemora(A, 0, 1, 5.6, true); }], tdc2: [7.2, A => { X.buzina(A, .15); X.comemora(A, 0, 1, 5.6, true); }], tdf1: [6.4, A => X.comemora(A, 0, .9, 5.6, false)], tdf2: [6.4, A => X.comemora(A, 0, .9, 5.6, false)], fgc: [6.4, A => X.comemora(A, 0, .62, 3.8, true)], fgf: [5.4, A => X.comemora(A, 0, .62, 3.8, false)], pat: [2.4, A => X.comemora(A, 0, .32, 1.8, true)], f2: [2.2, A => X.festa(A, 0, .2, 1.7)], f5: [3.4, A => X.festa(A, 0, .5, 2.9)], f9: [5, A => X.festa(A, 0, .95, 4.4)] };
+async function assaFestas() { for (const k in FESTAS) { if (!AU) return; await assa(k, ...FESTAS[k]); await new Promise(r => setTimeout(r, 30)); } }
+// toca a versão pronta quando existe; A.vivo marca a mesa de verdade, e não a de cálculo
+function solta_p(A, t, k, v = 1) { const b = A.vivo && PRONTOS[k]; if (!b) return false; tocaPronto(A, b, Math.max(t, A.c.currentTime), v).g.connect(A.m); return true; }
 const X = {
   // ruído filtrado com envelope: [tempo, volume] em segundos a partir de t
   ruido(A, t, tipo, f, q, env, f2) { const { c } = A, s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain(), fim = env[env.length - 1][0]; s.buffer = A.bf; s.loop = true; l.type = tipo; l.Q.value = q; l.frequency.setValueAtTime(f, t); if (f2) l.frequency.linearRampToValueAtTime(f2, t + fim); g.gain.setValueAtTime(.0001, t); for (const [x, v] of env) g.gain.linearRampToValueAtTime(Math.max(.0001, v), t + x); s.connect(l); l.connect(g); g.connect(A.m); s.start(t, Math.random() * 2); s.stop(t + fim + .05); },
@@ -21,7 +38,7 @@ const X = {
   estalo(A, t, v = .14) { X.ruido(A, t, 'bandpass', 1500, 1.2, [[.004, v], [.04, 0]]); },
   trave(A, t) { [[520, .2], [1310, .13], [2170, .07]].forEach(([f, v]) => X.tom(A, t, 'sine', f, f * .995, .9, v)); },
   // festa: n de 0 a 1, cresce e some, com palmas e assobios
-  festa(A, t, n, dur) { const v = .5 + n * 2; X.ruido(A, t, 'bandpass', 620, .7, [[.18, v * .8], [dur * .5, v], [dur, 0]], 820); X.ruido(A, t, 'bandpass', 1350, .9, [[.22, v * .7], [dur * .45, v * .75], [dur, 0]], 1050); X.ruido(A, t + .05, 'highpass', 3200, .5, [[.3, v * .06], [dur * .7, v * .05], [dur, 0]]); for (let i = 0; i < n * 7; i++) { const q = t + .3 + Math.random() * dur * .6, f = 1700 + Math.random() * 1100; X.tom(A, q, 'sine', f, f * (1.12 + Math.random() * .3), .22 + Math.random() * .25, .022 + n * .016, .05); } for (let i = 0; i < n * 40; i++) X.ruido(A, t + .4 + Math.random() * dur * .75, 'bandpass', 1100 + Math.random() * 900, 2, [[.003, .1], [.03, 0]]); },
+  festa(A, t, n, dur) { const fk = n < .33 ? ['f2', .2] : n < .75 ? ['f5', .5] : ['f9', .95]; if (solta_p(A, t, fk[0], (.5 + n * 2) / (.5 + fk[1] * 2))) return; const v = .5 + n * 2; X.ruido(A, t, 'bandpass', 620, .7, [[.18, v * .8], [dur * .5, v], [dur, 0]], 820); X.ruido(A, t, 'bandpass', 1350, .9, [[.22, v * .7], [dur * .45, v * .75], [dur, 0]], 1050); X.ruido(A, t + .05, 'highpass', 3200, .5, [[.3, v * .06], [dur * .7, v * .05], [dur, 0]]); for (let i = 0; i < n * 7; i++) { const q = t + .3 + Math.random() * dur * .6, f = 1700 + Math.random() * 1100; X.tom(A, q, 'sine', f, f * (1.12 + Math.random() * .3), .22 + Math.random() * .25, .022 + n * .016, .05); } for (let i = 0; i < n * 40; i++) X.ruido(A, t + .4 + Math.random() * dur * .75, 'bandpass', 1100 + Math.random() * 900, 2, [[.003, .1], [.03, 0]]); },
   lamento(A, t, n = .6) { const v = .35 + n * .75; X.ruido(A, t, 'bandpass', 780, 1.3, [[.12, v], [.5, v * .8], [1.5, 0]], 330); X.ruido(A, t, 'bandpass', 420, 1.2, [[.15, v * .8], [.7, v * .6], [1.7, 0]], 240); },
   vaia(A, t, n = .6) { const { c } = A, l = c.createBiquadFilter(), g = c.createGain(); l.type = 'lowpass'; l.frequency.value = 520; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.1 + n * .12, t + .35); g.gain.setValueAtTime(.1 + n * .12, t + 1.3); g.gain.linearRampToValueAtTime(.0001, t + 2.3); l.connect(g); g.connect(A.m); for (let i = 0; i < 9; i++) { const o = c.createOscillator(), f = 135 + Math.random() * 95, a = c.createGain(); a.gain.value = .3; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .9, t + 2.3); o.connect(a); a.connect(l); o.start(t + Math.random() * .2); o.stop(t + 2.4); } X.ruido(A, t, 'bandpass', 380, 1, [[.3, .2 + n * .5], [1.3, .2 + n * .45], [2.3, 0]]); },
   // vozes gritando juntas, por baixo do ruído da torcida
@@ -29,7 +46,7 @@ const X = {
   // bumbo e palmas no ritmo: tum, tum, pá
   batuque(A, t, n, voltas) { for (let v = 0; v < voltas; v++) { const q = t + v * 1.08; for (const d of [0, .27]) X.tom(A, q + d, 'sine', 130, 52, .2, .5 * n, .004); for (let i = 0; i < 9; i++) X.ruido(A, q + .54 + Math.random() * .035, 'bandpass', 1000 + Math.random() * 1100, 1.6, [[.003, .34 * n], [.05, 0]]); } },
   // a sua torcida depois de um ponto do seu time, em casa ou na arquibancada de visitante
-  comemora(A, t, n, dur, casa) { X.festa(A, t, n, dur); X.vozes(A, t + .05, n, dur * .8); if (n > .6) X.batuque(A, t + 1.7, n * (casa ? 1 : .85), casa ? 4 : 3); },
+  comemora(A, t, n, dur, casa) { if (solta_p(A, t, n > .85 ? (casa ? 'tdc' : 'tdf') + (Math.random() < .5 ? 1 : 2) : n > .5 ? casa ? 'fgc' : 'fgf' : 'pat')) return; X.festa(A, t, n, dur); X.vozes(A, t + .05, n, dur * .8); if (n > .6) X.batuque(A, t + 1.7, n * (casa ? 1 : .85), casa ? 4 : 3); },
   // buzina do estádio no touchdown do mandante
   buzina(A, t) { const { c } = A, l = c.createBiquadFilter(), g = c.createGain(); l.type = 'lowpass'; l.frequency.value = 1500; g.gain.setValueAtTime(.0001, t); for (const [i, d] of [[0, .32], [.4, 1.15]]) { g.gain.linearRampToValueAtTime(.2, t + i + .03); g.gain.setValueAtTime(.2, t + i + d - .06); g.gain.linearRampToValueAtTime(.0001, t + i + d); } l.connect(g); g.connect(A.m); for (const f of [147, 185, 220, 294]) for (const k of [.997, 1.003]) { const o = c.createOscillator(), a = c.createGain(); a.gain.value = .17; o.type = 'sawtooth'; o.frequency.value = f * k; o.connect(a); a.connect(l); o.start(t); o.stop(t + 1.65); } },
   fanfarra(A, t) { [[0, 392], [.14, 392], [.28, 392], [.42, 523], [.78, 466], [.96, 523], [1.14, 659]].forEach(([d, f], i) => { const u = i === 6 ? 1 : .24; X.tom(A, t + d, 'triangle', f, f, u, .2, .012); X.tom(A, t + d, 'sawtooth', f / 2, f / 2, u, .05, .012); }); },
@@ -38,13 +55,18 @@ const X = {
 };
 // k: qual som pede passagem: 'on' (partida), 'ui' (botões) ou 'mus' (música)
 function ligaAudio(k = 'on') {
-  if (!SOM[k] || !temSom()) return null; if (!AU) { try { AU = mesa(new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { return null; } } if (AU.c.state === 'suspended' && !document.hidden) AU.c.resume().catch(() => {}); return AU;
+  if (!SOM[k] || !temSom()) return null; if (!AU) { try { AU = mesa(new (window.AudioContext || window.webkitAudioContext)({ latencyHint: matchMedia('(pointer:coarse)').matches ? .09 : 'interactive' })); AU.vivo = true; } catch (e) { return null; } } if (AU.c.state === 'suspended' && !document.hidden) AU.c.resume().catch(() => {}); return AU;
 }
-// murmúrio do estádio, com chuva ou vento quando há
+// murmúrio do estádio, com chuva ou vento quando há: 15 segundos calculados uma vez e repetidos sem emenda
+const VOLTA_A = 15, nomeAmb = cl_ => 'amb' + (cl_.chuva ? 'c' : '') + (cl_.vento ? 'v' : '');
+function montaAmb(A, cl_) {
+  const { c } = A, liga = (tipo, f, q, v, lfo, prof) => { const s = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(), o = c.createOscillator(), d = c.createGain(); s.buffer = A.bf; s.loop = true; l.type = tipo; l.frequency.value = f; l.Q.value = q; a.gain.value = v; s.connect(l); l.connect(a); a.connect(A.m); s.start(0, Math.random() * 2.5); o.frequency.value = lfo; d.gain.value = v * prof; o.connect(d); d.connect(a.gain); o.start(); };
+  liga('bandpass', 480, .7, .55, .11, .3); liga('bandpass', 900, .9, .36, .17, .35); liga('bandpass', 1700, 1, .14, .07, .5); if (cl_.chuva) liga('highpass', 2600, .4, 1.1, .05, .2); if (cl_.vento) liga('bandpass', 420, 2.200, 1.2, .13, .8);
+}
+const assaAmb = (cl_ = {}) => { const k = nomeAmb(cl_); return assa(k, VOLTA_A + 2, A => montaAmb(A, cl_)).then(b => b && !b.volta ? emLaco(b, VOLTA_A) : b); };
 function comecaAmbiente(cl_ = {}, cheio = .8) {
-  const A = ligaAudio(); if (!A || A.amb) return; const { c } = A, g = c.createGain(), L = [], liga = (tipo, f, q, v, lfo, prof) => { const s = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(); s.buffer = A.bf; s.loop = true; l.type = tipo; l.frequency.value = f; l.Q.value = q; a.gain.value = v; s.connect(l); l.connect(a); a.connect(g); s.start(0, Math.random() * 2.5); L.push(s); if (lfo) { const o = c.createOscillator(), d = c.createGain(); o.frequency.value = lfo; d.gain.value = v * prof; o.connect(d); d.connect(a.gain); o.start(); L.push(o); } };
-  g.gain.value = .0001; g.connect(A.m); liga('bandpass', 480, .7, .55, .11, .3); liga('bandpass', 900, .9, .36, .17, .35); liga('bandpass', 1700, 1, .14, .07, .5);
-  if (cl_.chuva) liga('highpass', 2600, .4, 1.1, .05, .2); if (cl_.vento) liga('bandpass', 420, 2.200, 1.2, .13, .8); A.amb = { g, L, base: .1 + .16 * cheio, cl: cl_ }; nivelAmbiente(0);
+  const A = ligaAudio(); if (!A || A.amb) return; const g = A.c.createGain(), eu = A.amb = { g, L: [], base: .1 + .16 * cheio, cl: cl_ }; g.gain.value = .0001; g.connect(A.m); nivelAmbiente(0);
+  const entra = b => { if (!b || A.amb !== eu) return; const x = tocaPronto(A, b, A.c.currentTime + .02, 1, true, Math.random() * VOLTA_A); x.g.connect(g); eu.L.push(x.s); }, b = PRONTOS[nomeAmb(cl_)]; if (b && b.volta) entra(b); else assaAmb(cl_).then(entra); if (A.vivo) assaFestas();
 }
 // tensão de 0 a 1: terceira e quarta descida do adversário, fim de jogo apertado
 function nivelAmbiente(x) { if (AU && AU.amb) { const g = AU.amb.g.gain, t = AU.c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(AU.amb.base * (1 + x * 2.2), t, .5); } }
@@ -62,7 +84,7 @@ function somLance(A, e, ms, qt, eu, t0) {
   const f = t(1), y = e.o === 1 ? e.de - e.para : e.para - e.de;
   // ponto do seu time: a torcida dele sempre comemora, também fora de casa
   const meuP = eu !== undefined && qt === eu, dele = eu !== undefined && qt !== eu && bom;
-  if (meuP && e.td) { if (bom) X.buzina(A, f + .15); X.comemora(A, f, bom ? 1 : .9, 5.6, bom); }
+  if (meuP && e.td) { if (bom && !(A.vivo && PRONTOS.tdc1 && PRONTOS.tdc2)) X.buzina(A, f + .15); X.comemora(A, f, bom ? 1 : .9, 5.6, bom); }
   else if (meuP && tp === 'fg' && !e.pat && e.ok) X.comemora(A, t(.78), .62, 3.8, bom);
   else if (meuP && e.pat && e.ok !== false) X.comemora(A, t(.85), .32, 1.8, bom);
   else if (meuP && e.saf) X.comemora(A, f, .8, 4, bom);
