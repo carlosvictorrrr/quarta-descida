@@ -12,7 +12,8 @@ function guardaLances(m) {
 }
 function tituloLance(j, e) {
   const i_ = e.g ? j.a : j.h, t = T(i_).no, d_ = i_ >= 90 ? 'da' : 'do', a = e.s0[e.g] - e.s0[1 - e.g], z = e.sc[e.g] - e.sc[1 - e.g];
-  if (z !== a) return a < 0 && z > 0 ? `Virada ${d_} ${t}` : a < 0 && z === 0 ? `${t} empata` : a === 0 && !(e.s0[0] + e.s0[1]) ? `${t} abre o placar` : a === 0 ? `${t} passa à frente` : e.td ? `Touchdown ${d_} ${t}` : e.saf ? `Safety ${d_} ${t}` : `Field goal ${d_} ${t}`;
+  if (z !== a) return a < 0 && z > 0 ? `Virada ${d_} ${t}` : a < 0 && z === 0 ? `${t} empata` : a === 0 && !(e.s0[0] + e.s0[1]) ? `${t} abre o placar` : a === 0 ? `${t} passa à frente` : e.pat ? `${e.tipo === 'fg' ? 'Ponto extra' : 'Conversão de dois pontos'} ${d_} ${t}` : e.td ? `Touchdown ${d_} ${t}` : e.saf ? `Safety ${d_} ${t}` : `Field goal ${d_} ${t}`;
+  if (e.pat) return e.tipo === 'fg' ? 'Ponto extra perdido' : 'Conversão de dois pontos falha';
   return e.int || e.tov === 'int' ? `Interceptação ${d_} ${t}` : e.tov ? `${t} recupera o fumble` : e.tipo === 'fg' ? 'Field goal perdido' : e.downs ? `${t} segura na quarta descida` : e.sack ? `Sack ${d_} ${t}` : e.para - e.de >= 20 ? `Grande jogada ${d_} ${t}` : 'Lance decisivo';
 }
 const temLances = j => !!(j && j.mm && j.mm.L && j.mm.L.length);

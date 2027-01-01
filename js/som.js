@@ -91,6 +91,7 @@ function somLance(A, e, ms, qt, eu, t0) {
   else if (dele && e.td) { X.festa(A, f, .55, 3); X.lamento(A, f + .1, .5); }
   else if (e.td) { if (bom) { X.buzina(A, f + .15); X.festa(A, f, 1, 4.5); } else { X.lamento(A, f, .9); X.festa(A, f + .5, .12, 2.2); } }
   else if (tp === 'fg' && !e.pat) { if (e.ok) bom ? X.festa(A, t(.78), .45, 2.8) : X.lamento(A, t(.8), .5); else { X.trave(A, t(.75)); bom ? X.festa(A, t(.85), .7, 2.8) : X.lamento(A, t(.85), .8); } }
+  else if (e.pat && !e.ok) { if (tp === 'fg') X.trave(A, t(.75)); if (meuP) X.comemora(A, t(.85), .32, 1.8, bom); else X.lamento(A, t(.85), .6); }
   else if (e.pat) { if (e.ok !== false && qt === 0) X.festa(A, t(.85), .2, 1.4); }
   else if (e.saf || e.tov || e.downs) bom ? X.festa(A, e.int ? t(.62) : f, .62, 3.2) : X.lamento(A, e.int ? t(.62) : f, .85);
   else if (e.sack) bom ? X.festa(A, t(.88), .28, 2) : X.lamento(A, t(.88), .5);

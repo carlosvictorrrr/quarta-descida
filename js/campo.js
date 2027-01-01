@@ -3,8 +3,10 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&2
 const cor=(c,d='#444444')=>/^#[0-9a-f]{6}$/i.test(c)?c:d;
 const sobre=c=>lum(cor(c))>.58?'#111111':'#ffffff';
 // faixa que aparece no fim do lance e o lado que saiu ganhando (0 mandante, 1 visitante)
-const bigDe=e=>e.td?'TOUCHDOWN':e.saf?'SAFETY':e.tov==='int'?'INTERCEPTAÇÃO':e.tov==='fum'?'FUMBLE':e.tipo==='fg'&&!e.pat?(e.ok?'FIELD GOAL':'ERROU'):e.sack?'SACK':e.downs?'PAROU!':'';
-const quemLucra=(e,m)=>e.td?(m.pts.length?m.pts[m.pts.length-1].i:e.o):(e.tov||e.saf||e.sack||e.downs||(e.tipo==='fg'&&!e.ok))?1-e.o:e.o;
+// depois do touchdown: 1 ponto no chute, 2 na conversão
+const txPat=e=>e.tipo==='fg'?(e.ok?'+1 PONTO EXTRA':'ERROU O PONTO EXTRA'):e.ok?'+2 CONVERSÃO':'CONVERSÃO FALHOU';
+const bigDe=e=>e.pat&&e.tipo!=='fim'?txPat(e):e.td?'TOUCHDOWN':e.saf?'SAFETY':e.tov==='int'?'INTERCEPTAÇÃO':e.tov==='fum'?'FUMBLE':e.tipo==='fg'&&!e.pat?(e.ok?'FIELD GOAL':'ERROU'):e.sack?'SACK':e.downs?'PAROU!':'';
+const quemLucra=(e,m)=>e.td?(m.pts.length?m.pts[m.pts.length-1].i:e.o):(e.tov||e.saf||e.sack||e.downs||((e.tipo==='fg'||e.pat)&&!e.ok))?1-e.o:e.o;
 class Campo{
  constructor(cv,h,a,cl,kits){this.kits=kits;this.cv=cv;this.c=cv.getContext('2d');this.t=[h,a];this.cl=cl||{};if(logoDe(h.i)){const g=new Image();g.onload=()=>{this.logo=g;this.pinta()};g.src=logoDe(h.i)}this.cam=60;this.raf=0;this.est=null;this.faixa=null;this.gera();this.ro=new ResizeObserver(()=>requestAnimationFrame(()=>{if(this.cv.parentElement&&this.cv.parentElement.clientWidth!==this.W)this.tam()}));this.ro.observe(cv.parentElement);this.tam();this.vivo()}
  gera(){this.gente=Array.from({length:900},()=>[Math.random()*140-10,Math.random(),Math.random()]);this.neve=Array.from({length:110},()=>[Math.random(),Math.random(),.5+Math.random()])}
@@ -59,6 +61,7 @@ class Campo{
  forma(o,los,m){const s=o===0?1:-1,N=this.nums(m),c=26.65;const A=[[-.9,0],[-1,1.9],[-1,-1.9],[-1.3,3.9],[-1.3,-3.9],[-5,0],[-5.6,2.6],[-1.2,-6],[-1,-21],[-1,21],[-1.8,13]],D=[[1.1,1.1],[1.1,-1.3],[1.2,4.8],[1.2,-4.8],[4.8,5.2],[5,0],[4.8,-5.2],[5.5,21],[5.5,-21],[13,9],[13,-9]];
   return[...A.map((p,k)=>({i:o,x:los+s*p[0],y:c+p[1],n:N[o].A[k]})),...D.map((p,k)=>({i:1-o,x:los+s*p[0],y:c+p[1],n:N[1-o].D[k]}))]}
  posa(m){ // posição parada antes da próxima jogada
+  if(!m.over&&m.fase==='pat'){const los=this.abs(m.pos,85);this.est={los:null,fd:null,pl:this.forma(m.pos,los,m),b:{x:los,y:26.65}};this.mira(los);this.pinta();return}
   if(m.over||m.fase!=='jogo'){this.est={pl:[],b:{x:this.abs(m.pos,cl(m.yl,0,100)),y:26.65}};this.mira(60);this.pinta();return}
   const los=this.abs(m.pos,m.yl),s=m.pos?-1:1;this.est={los,fd:los+s*m.dist,pl:this.forma(m.pos,los,m),b:{x:los,y:26.65}};this.mira(los);this.pinta()}
  anima(e,m,ms){cancelAnimationFrame(this.raf);if(ms<130||!this.W||!e||e.tp!=='jogada'){this.faixa=null;this.posa(m);return new Promise(r=>setTimeout(r,Math.max(0,ms*.5)))}
@@ -83,7 +86,7 @@ class Campo{
    if(e.tov==='fum'){const u=b[b.length-1];b.push([1,fim+j(3),cl(u[2]+j(8),2,51),0])}}
   const lerp=(q,t)=>{let i=0;while(i<q.length-1&&q[i+1][0]<t)i++;const a=q[i],z=q[Math.min(i+1,q.length-1)];if(a===z||t<=a[0])return a;const u=cl((t-a[0])/((z[0]-a[0])||1),0,1);return a.map((v,k)=>v+(z[k]-v)*u)};
   const big=bigDe(e),qt=quemLucra(e,m);
-  return new Promise(ok=>{const t0=performance.now(),ex=big?ms*(e.td?.8:.4):0;let fim_=false;const q=n=>{if(fim_)return;const u=this.pressa?1:Math.min(1,(n-t0)/ms);const bb=lerp(b,u);this.mira(bb[1]);this.est={los:e.pat||t==='kick'?null:los,fd,pl:tr.map((z,k)=>{const v=lerp(z,u);return{i:F[k].i,n:F[k].n,x:v[1],y:v[2]}}),b:{x:bb[1],y:bb[2],z:bb[3]}};this.faixa=u>=1&&big?{t:big,c:this.t[qt].c1,d:this.t[qt].c2}:null;this.pinta();if(n-t0<ms+ex+ms*.12&&!this.pressa)this.raf=requestAnimationFrame(q);else{fim_=true;this.faixa=null;ok()}};this.raf=requestAnimationFrame(q);
+  return new Promise(ok=>{const t0=performance.now(),ex=big?ms*(e.td?.8:e.pat?.65:.4):0;let fim_=false;const q=n=>{if(fim_)return;const u=this.pressa?1:Math.min(1,(n-t0)/ms);const bb=lerp(b,u);this.mira(bb[1]);this.est={los:e.pat||t==='kick'?null:los,fd,pl:tr.map((z,k)=>{const v=lerp(z,u);return{i:F[k].i,n:F[k].n,x:v[1],y:v[2]}}),b:{x:bb[1],y:bb[2],z:bb[3]}};if(u>=1&&this.virou){const v=this.virou;this.virou=null;v()}this.faixa=u>=1&&big?{t:big,c:this.t[qt].c1,d:this.t[qt].c2}:null;this.pinta();if(n-t0<ms+ex+ms*.12&&!this.pressa)this.raf=requestAnimationFrame(q);else{fim_=true;this.faixa=null;ok()}};this.raf=requestAnimationFrame(q);
    setTimeout(()=>{if(!fim_){fim_=true;cancelAnimationFrame(this.raf);this.faixa=null;ok()}},ms*2.1+400)})}
  fim(){this.morto=true;cancelAnimationFrame(this.lp);cancelAnimationFrame(this.raf);this.ro.disconnect()}
 }
