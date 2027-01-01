@@ -35,7 +35,7 @@ const DICAS = {
   'mercado|trocas': ['Trocas', 'Escolha um time e marque o que cada lado entrega. A avaliação diz se eles aceitam. A janela fecha depois da semana 9.'],
   draft: ['Draft', 'Você ganha pontos de observação toda semana. Use nos calouros que interessam: as notas ficam mais exatas e a personalidade aparece.'],
   'clube|fin': ['Finanças', 'Mexa na barra do ingresso e veja na hora a satisfação da torcida, o público e a renda.'],
-  'clube|obras': ['Estrutura', 'Cada obra custa caixa uma vez e ajuda por muitos anos.'],
+  'clube|obras': ['Estrutura', 'Cada melhoria leva semanas para ficar pronta. O clube toca uma obra e uma busca de olheiros por vez, com até três melhorias por temporada.'],
   'clube|contr': ['Contratos', 'A projeção mostra quanto do teto já está gasto nos próximos anos. Reestruturar alivia agora e custa mais depois.'],
   'clube|com': ['Comissão técnica', 'Cada coordenador tem um esquema e um estilo. Jogar no esquema dele rende mais e aumenta o entrosamento. Os melhores acabam chamados para comandar outro time.'],
   'clube|patr': ['Patrocínio', 'O valor fixo entra um pouco por semana, então assine cedo. Se não gostar das marcas, busque outras.'],

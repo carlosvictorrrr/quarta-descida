@@ -217,7 +217,7 @@ function fechaSemana(ms){const s=G.sem;if(typeof restoSemana==='function')restoS
  if(s>=8&&s<18&&G.op.dem&&meu().dir<7&&!(G.modoC==='ini'&&!G.tec.h.length))return demite('A diretoria perdeu a confiança no seu trabalho.');
  G.sem++;
  if(s===18)montaPO(19);else if(s>18&&s<22){montaPO(s+1);if(s===21&&typeof jogaPB==='function')jogaPB()}else if(s===22)fimTemporada();
- if(typeof sorteiaSemana==='function')sorteiaSemana();if(typeof cuidaAux==='function')cuidaAux();if(typeof confereDes==='function')confereDes();
+ if(typeof sorteiaSemana==='function')sorteiaSemana();if(typeof andaObras==='function')andaObras(1);if(typeof cuidaAux==='function')cuidaAux();if(typeof confereDes==='function')confereDes();
  mexeu();autosave();return true}
 const j2txt=j=>`Jardas totais: ${T(j.a).ab} ${j.st[1].py+j.st[1].ry}, ${T(j.h).ab} ${j.st[0].py+j.st[0].ry}.`;
 function montaPO(s){const jg=(h,a)=>{const id=G.jogos.length;G.jogos.push({id,s,h,a,cl:clima(T(h),s)})},marca=()=>{if(typeof marcaDias==='function')marcaDias(G.jogos.filter(j=>j.s===s),s)};
@@ -365,7 +365,7 @@ function avancaEtapa(){
  else if(G.et==='camp'){const L=naAtiva(G.eu).length;if(L>53)return'Corte o elenco para 53 jogadores antes de começar a temporada.';if(espaco(G.eu)<0)return'A folha está acima do teto salarial.';completa(G.eu,false);
   G.ano++;G.pre=0;delete G.picks[G.ano];novosPicks(G.ano+2);if(!G.picks[G.ano+1])novosPicks(G.ano+1);const fas=Object.values(G.ps).filter(p=>p.t===-1).sort((a,b)=>b.o-a.o);const cnt={};fas.forEach((p,i)=>{cnt[p.pos]=(cnt[p.pos]||0)+1;if(i>260&&cnt[p.pos]>6)delete G.ps[p.id]});
   G.ts.forEach(t=>{t.fc=forcaT(t.i).tot;if(t.i!==G.eu){for(const k in t.staff)if(R()<.25)t.staff[k]=novoStaff(k,cl(gau(68,9),45,95));if(typeof alinhaC==='function')alinhaC(t);if(t.caixa>90&&R()<.4){const k=pick(Object.keys(OBRAS));if(t.obra[k]<6){t.obra[k]++;t.caixa-=40}}}});G.dr=null;G.prop=[];G.mov=null;G.evo=null;G.convites=[];abreTemporada()}
- if(typeof cuidaAux==='function')cuidaAux();if(typeof confereDes==='function')confereDes();
+ if(typeof andaObras==='function')andaObras(2);if(typeof cuidaAux==='function')cuidaAux();if(typeof confereDes==='function')confereDes();
  autosave()}
 function diaFA(){const L=Object.values(G.ps).filter(p=>p.t===-1&&p.o>=64).sort((a,b)=>b.o-a.o);const n=[26,34,44,60,80][G.dia-1];let c=0;for(const p of L){if(c>=n)break;const C=G.ts.filter(t=>t.i!==G.eu&&elenco(t.i).length<62&&espaco(t.i)>pedida(p,t.i)+4).map(t=>({t,x:p.o-nec(t.i,p.pos).p+R()*7+(elenco(t.i).filter(q=>q.pos===p.pos).length<POS[p.pos].k?5:-4)})).sort((a,b)=>b.x-a.x)[0];if(C&&C.x>0){const s=pedida(p,C.t.i);contrata(p,C.t.i,s,ri(1,4));G.mov.unshift({n:p.n,pos:p.pos,o:p.o,de:p.de??-1,p:C.t.i,s});c++}}G.mov=G.mov.slice(0,120)}
 function mediaLiga(){const L=Object.values(G.ps).filter(p=>p.t>=0);return L.reduce((a,p)=>a+p.o,0)/L.length}
